@@ -500,6 +500,124 @@
     }
 
     #act-print-area, #callsheet-print-area { display: none; }
+
+    html { scroll-behavior: smooth; }
+    .container {
+      background:
+        radial-gradient(ellipse at 10% 0, rgba(112, 0, 255, 0.12), transparent 36%),
+        radial-gradient(ellipse at 100% 52%, rgba(0, 240, 255, 0.06), transparent 34%),
+        var(--glass-bg);
+    }
+    .container::before {
+      background-size: 220% 100%;
+      animation: accent-flow 8s ease-in-out infinite alternate;
+    }
+    .app-logo {
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.1), rgba(112, 0, 255, 0.12));
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.08), inset 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .app-logo:hover { transform: rotate(-5deg) scale(1.04); box-shadow: 0 0 30px var(--cyan-glow); }
+    .menu-hero { position: relative; padding: 14px 0 22px; }
+    .menu-hero::after {
+      content: ""; display: block; width: 76px; height: 3px; margin: 18px auto 0;
+      border-radius: 99px; background: var(--accent-gradient); box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .menu-hero h3 { font-size: clamp(21px, 3vw, 28px); letter-spacing: 0.025em; }
+    .menu-hero p { max-width: 560px; margin: 0 auto; line-height: 1.6; }
+    .neon-cards-grid { gap: 16px; }
+    .neon-card {
+      --card-glow: rgba(0, 240, 255, 0.1);
+      width: 100%; min-height: 124px; padding: 18px 20px;
+      display: grid; grid-template-columns: 58px minmax(0, 1fr);
+      grid-template-rows: auto auto; align-items: center; gap: 5px 16px;
+      border-radius: 20px; text-align: left; font: inherit; color: inherit;
+      appearance: none; isolation: isolate;
+      background:
+        radial-gradient(ellipse at 100% 0, var(--card-glow), transparent 58%),
+        linear-gradient(145deg, rgba(20, 28, 50, 0.9), rgba(9, 12, 21, 0.96));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.07);
+      animation: card-arrive 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .neon-card:nth-child(2) { animation-delay: 70ms; }
+    .neon-card:nth-child(3) { animation-delay: 140ms; }
+    .neon-card:nth-child(4) { animation-delay: 210ms; }
+    .neon-card.card-mtb { --card-glow: rgba(0, 240, 255, 0.13); }
+    .neon-card.card-champ { --card-glow: rgba(255, 170, 0, 0.12); }
+    .neon-card.card-callsheet { --card-glow: rgba(112, 0, 255, 0.2); }
+    .neon-card.card-contacts { --card-glow: rgba(255, 0, 67, 0.12); }
+    .neon-card-icon {
+      grid-column: 1; grid-row: 1 / span 2; width: 58px; height: 58px;
+      border-radius: 17px; background: rgba(255, 255, 255, 0.045);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .neon-card-icon svg { width: 30px; height: 30px; }
+    .neon-card-title {
+      grid-column: 2; grid-row: 1; align-self: end; min-width: 0;
+      font-size: 15px; letter-spacing: 0.035em; line-height: 1.3;
+    }
+    .neon-card-desc {
+      grid-column: 2; grid-row: 2; align-self: start; min-width: 0;
+      font-size: 12px; line-height: 1.5; color: #aab6ca;
+    }
+    .neon-card:focus-visible {
+      outline: 2px solid var(--am-cyan); outline-offset: 4px;
+    }
+    .app-section.active-section { animation: section-arrive 0.32s ease both; }
+    .btn, .back-menu-btn, .add-row-btn, .filter-tab {
+      transition: transform 0.18s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .btn:active, .back-menu-btn:active, .add-row-btn:active, .filter-tab:active {
+      transform: scale(0.97);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .neon-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.32);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42), 0 0 26px var(--card-glow);
+      }
+      .neon-card:hover .neon-card-icon { transform: translateY(-2px) rotate(-3deg); background: rgba(255, 255, 255, 0.08); }
+    }
+    @media (max-width: 600px) {
+      .main-menu-view { gap: 22px; }
+      .menu-hero { text-align: left; padding: 8px 2px 14px; }
+      .menu-hero::after { margin: 14px 0 0; }
+      .menu-hero p { margin: 0; font-size: 13px; }
+      .neon-cards-grid { gap: 11px; }
+      .neon-card { min-height: 96px; padding: 14px; grid-template-columns: 50px minmax(0, 1fr); gap: 4px 12px; border-radius: 16px; }
+      .neon-card-icon { width: 50px; height: 50px; border-radius: 15px; }
+      .neon-card-icon svg { width: 27px; height: 27px; }
+      .neon-card-title { font-size: 13px; }
+      .neon-card-desc { font-size: 11px; }
+      .neon-card:hover { transform: none; }
+      .neon-card:hover .neon-card-icon { transform: none; }
+      .config-actions { margin-top: 14px !important; }
+      .config-actions > button { flex: 1 1 100%; }
+    }
+    @keyframes accent-flow {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes section-arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -534,7 +652,7 @@
         </div>
 
         <div class="neon-cards-grid">
-          <div class="neon-card card-mtb" onclick="switchAppSection('section-mtb')">
+          <button type="button" class="neon-card card-mtb" onclick="switchAppSection('section-mtb')">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -545,9 +663,9 @@
             </div>
             <div class="neon-card-title">База МТБ</div>
             <div class="neon-card-desc">Сканирование QR, выдача оборудования, реестр актов и справочник склада</div>
-          </div>
+          </button>
 
-          <div class="neon-card card-champ" onclick="switchAppSection('section-main-champ')">
+          <button type="button" class="neon-card card-champ" onclick="switchAppSection('section-main-champ')">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ffaa00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -560,9 +678,9 @@
             </div>
             <div class="neon-card-title">Основной чемпионат</div>
             <div class="neon-card-desc">Управление площадками, локациями и координация соревновательных дней</div>
-          </div>
+          </button>
 
-          <div class="neon-card card-callsheet" onclick="openCallSheetModalFromMenu()">
+          <button type="button" class="neon-card card-callsheet" onclick="openCallSheetModalFromMenu()">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#7000ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#00f0ff"></path>
@@ -575,9 +693,9 @@
             </div>
             <div class="neon-card-title">Вызывной лист</div>
             <div class="neon-card-desc">Конструктор смен, онлайн-погода, тайминг, персонал и импорт из МТБ</div>
-          </div>
+          </button>
 
-          <div class="neon-card card-contacts" onclick="openContactsModalFromMenu()">
+          <button type="button" class="neon-card card-contacts" onclick="openContactsModalFromMenu()">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ff0043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -588,7 +706,7 @@
             </div>
             <div class="neon-card-title">Контакты</div>
             <div class="neon-card-desc">Дирекция, сотрудники, телефоны, мессенджеры Telegram и MAX</div>
-          </div>
+          </button>
         </div>
         <div class="config-actions" style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px;">
           <button class="add-row-btn" onclick="exportAppConfiguration()">📤 Экспорт конфигурации</button>
@@ -611,7 +729,7 @@
         </div>
 
         <div class="neon-cards-grid">
-          <div class="neon-card card-mtb" onclick="openVenuesModal()">
+          <button type="button" class="neon-card card-mtb" onclick="openVenuesModal()">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -620,9 +738,9 @@
             </div>
             <div class="neon-card-title">Площадки</div>
             <div class="neon-card-desc">Единый справочник локаций, павильонов и ответственных лиц</div>
-          </div>
+          </button>
 
-          <div class="neon-card card-callsheet" onclick="openScheduleModal()">
+          <button type="button" class="neon-card card-callsheet" onclick="openScheduleModal()">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#7000ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="#00f0ff"></rect>
@@ -634,9 +752,9 @@
             </div>
             <div class="neon-card-title">Расписание защит</div>
             <div class="neon-card-desc">Точное время выступлений участников, регламенты и координация</div>
-          </div>
+          </button>
 
-          <div class="neon-card card-contacts" onclick="openChampContactsModal()">
+          <button type="button" class="neon-card card-contacts" onclick="openChampContactsModal()">
             <div class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ff0043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
@@ -644,7 +762,7 @@
             </div>
             <div class="neon-card-title">Менеджеры компетенций</div>
             <div class="neon-card-desc">Быстрый доступ к ответственным менеджерам, техслужбам и логистике</div>
-          </div>
+          </button>
         </div>
       </div>
     </div>
@@ -1433,6 +1551,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>
