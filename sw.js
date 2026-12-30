@@ -1,11 +1,13 @@
-const CACHE_NAME = 'qr-scanner-am-v4';
+const CACHE_NAME = 'qr-scanner-am-v5';
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js?v=4',
+  './app.js?v=5',
   './equipment.js',
   './photo_2026-08-20%2022.44.18.jpeg',
   './manifest.webmanifest',
+  './icon-192.svg',
+  './icon-512.svg',
   'https://unpkg.com/html5-qrcode',
   'https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js',
   'https://telegram.org/js/telegram-web-app.js',

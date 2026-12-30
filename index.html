@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Техотдел AM — ArtMasters</title>
+  <meta name="theme-color" content="#090c15">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.svg" type="image/svg+xml">
   <!-- Сканер QR-кодов html5-qrcode -->
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
@@ -90,6 +92,22 @@
       padding-bottom: 24px;
       border-bottom: 1px solid var(--glass-border);
     }
+    .cloud-sync-status {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: -18px 0 24px; padding: 10px 14px; border: 1px solid var(--glass-border);
+      border-radius: 12px; background: rgba(9, 12, 21, 0.6); color: var(--text-secondary);
+      font-size: 12px; line-height: 1.5;
+    }
+    .cloud-sync-status[data-state="synced"] { border-color: rgba(16, 185, 129, 0.3); color: #86efac; }
+    .cloud-sync-status[data-state="pending"],
+    .cloud-sync-status[data-state="checking"] { border-color: rgba(255, 170, 0, 0.35); color: #ffd166; }
+    .cloud-sync-status[data-state="error"],
+    .cloud-sync-status[data-state="offline"] { border-color: rgba(255, 42, 109, 0.4); color: #ff8aa9; }
+    .cloud-sync-status button {
+      flex: 0 0 auto; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px;
+      background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .cloud-sync-status button:disabled { opacity: 0.55; cursor: wait; }
 
     .app-title { display: flex; align-items: center; gap: 18px; }
     .app-logo { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -314,6 +332,7 @@
       body { padding: 8px 4px !important; }
       .container { padding: 16px 12px !important; border-radius: 16px !important; }
       .app-header { margin-bottom: 20px !important; padding-bottom: 14px !important; }
+      .cloud-sync-status { margin: -8px 0 16px; align-items: flex-start; }
 
       .modal { padding: 0; align-items: stretch; overflow-x: hidden; }
       .modal-content { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 14px 12px; overflow-x: hidden; }
@@ -500,6 +519,10 @@
         </div>
         <span id="access-role-label" class="access-role-label"></span>
       </div>
+    </div>
+    <div id="cloud-sync-status" class="cloud-sync-status" data-state="checking" role="status" aria-live="polite" aria-atomic="true">
+      <span id="cloud-sync-message">Проверяем связь с облаком…</span>
+      <button id="cloud-sync-retry" type="button" onclick="retryCloudSync()" hidden>Повторить</button>
     </div>
 
     <!-- СЕКЦИЯ 1: ГЛАВНОЕ МЕНЮ -->
@@ -1410,6 +1433,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

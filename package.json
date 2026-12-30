@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "start:bot": "node bot.js",
+    "test": "node --test",
+    "check": "node --check app.js && node --check bot.js && node --check bot-config.js && node --check equipment.js && node --check sw.js && node --check GoogleScript.js && node --check < GoogleScript.gs && node --test"
+  },
   "dependencies": {
     "dotenv": "^17.4.2",
     "telegraf": "^4.16.3"

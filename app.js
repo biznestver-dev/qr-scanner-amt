@@ -9,6 +9,7 @@ const APP_STORAGE_KEYS = {
     CHAMP_CONTACTS: 'artmasters_champ_contacts',
     EQUIPMENT_DB: 'artmasters_equipment_db',
     OFFLINE_SYNC_QUEUE: 'artmasters_offline_sync_queue',
+    LAST_CLOUD_SYNC: 'artmasters_last_cloud_sync',
     ACTS_HISTORY: 'artmasters_acts_history',
     CS_HISTORY: 'artmasters_callsheet_history',
     CS_TEMPLATES: 'artmasters_cs_templates'
@@ -17,6 +18,7 @@ const APP_STORAGE_KEYS = {
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6XQyX1upzSIrbq7zw37ZDi3F2giOy9ZbBY8VkjBkN8LiDkAXp0tXh85aKw9lDn8u2/exec";
 const EQUIPMENT_POLL_INTERVAL_MS = 150000;
 let equipmentPollingTimer = null;
+let cloudSyncState = 'checking';
 
 const MANAGER_TITLES = {
     "Зломанов Олег Викторович": "Административно-технический директор",
@@ -314,20 +316,26 @@ function initData() {
 }
 
 async function loadDbFromCloud() {
+    setCloudSyncState('checking');
     try {
         const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getEquipment&_=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        if (data?.success === false) throw new Error(data.error || 'Не удалось загрузить базу из облака');
-        if (data && typeof data === 'object') {
-            window.EQUIPMENT_DB = data;
-            saveToStore(APP_STORAGE_KEYS.EQUIPMENT_DB, data);
-            console.log('База МТБ синхронизирована с облаком');
-            if (document.getElementById('dbModal').style.display === 'flex') {
-                renderDbTable();
-            }
+        if (!data || typeof data !== 'object' || Array.isArray(data) || data.success === false) {
+            throw new Error(data?.error || 'Некорректный ответ сервера');
         }
-    } catch (e) {
-        console.warn('Не удалось загрузить базу из облака, используем локальную копию');
+        window.EQUIPMENT_DB = data;
+        saveToStore(APP_STORAGE_KEYS.EQUIPMENT_DB, data);
+        markCloudSyncSuccess();
+        console.log('База МТБ синхронизирована с облаком');
+        if (document.getElementById('dbModal')?.style.display === 'flex') {
+            renderDbTable();
+        }
+        return true;
+    } catch (error) {
+        setCloudSyncState('error');
+        console.warn('Не удалось загрузить базу из облака, используем локальную копию', error);
+        return false;
     }
 }
 
@@ -500,6 +508,8 @@ function initNetworkStatusListener() {
         badge = document.createElement('div');
         badge.id = 'network-status-badge';
         badge.style.cssText = 'font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase;';
+        badge.setAttribute('role', 'status');
+        badge.setAttribute('aria-live', 'polite');
         headerEl.appendChild(badge);
     }
 
@@ -508,19 +518,85 @@ function initNetworkStatusListener() {
             badge.style.background = 'rgba(16, 185, 129, 0.15)';
             badge.style.color = '#10b981';
             badge.style.border = '1px solid rgba(16, 185, 129, 0.3)';
-            badge.innerHTML = '🟢 Онлайн';
+            badge.textContent = '🟢 Онлайн';
         } else {
             badge.style.background = 'rgba(255, 42, 109, 0.15)';
             badge.style.color = '#ff2a6d';
             badge.style.border = '1px solid rgba(255, 42, 109, 0.3)';
-            badge.innerHTML = '🔴 Офлайн';
+            badge.textContent = '🔴 Офлайн';
         }
+        renderCloudSyncStatus();
     };
 
-    window.addEventListener('online', updateStatus);
-    window.addEventListener('online', flushOfflineSyncQueue);
+    window.addEventListener('online', () => {
+        updateStatus();
+        setCloudSyncState('checking');
+        loadDbFromCloud();
+        flushOfflineSyncQueue();
+    });
     window.addEventListener('offline', updateStatus);
     updateStatus();
+}
+
+function setCloudSyncState(state) {
+    cloudSyncState = state;
+    renderCloudSyncStatus();
+}
+
+function markCloudSyncSuccess() {
+    saveToStore(APP_STORAGE_KEYS.LAST_CLOUD_SYNC, new Date().toISOString());
+    setCloudSyncState('synced');
+}
+
+function renderCloudSyncStatus() {
+    const status = document.getElementById('cloud-sync-status');
+    const message = document.getElementById('cloud-sync-message');
+    const retryButton = document.getElementById('cloud-sync-retry');
+    if (!status || !message) return;
+
+    const pendingCount = getOfflineSyncQueue().length;
+    const lastSync = loadFromStore(APP_STORAGE_KEYS.LAST_CLOUD_SYNC, null);
+    const parsedLastSync = lastSync ? new Date(lastSync) : null;
+    const lastSyncLabel = parsedLastSync && !Number.isNaN(parsedLastSync.getTime())
+        ? `Последняя синхронизация: ${parsedLastSync.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}`
+        : '';
+    let state = cloudSyncState;
+    let text;
+
+    if (!navigator.onLine) {
+        state = 'offline';
+        text = 'Нет интернета';
+    } else if (cloudSyncState === 'error') {
+        text = 'Не удалось связаться с облаком';
+    } else if (pendingCount > 0) {
+        state = 'pending';
+        text = `Ожидают отправки: ${pendingCount}`;
+    } else if (cloudSyncState === 'checking') {
+        text = 'Проверяем связь с облаком…';
+    } else {
+        text = 'Данные синхронизированы';
+    }
+
+    if (pendingCount > 0 && state !== 'pending') text += ` · В очереди: ${pendingCount}`;
+    if (lastSyncLabel) text += ` · ${lastSyncLabel}`;
+    message.textContent = text;
+    status.dataset.state = state;
+    if (retryButton) {
+        retryButton.hidden = !navigator.onLine || (cloudSyncState !== 'error' && pendingCount === 0);
+    }
+}
+
+async function retryCloudSync() {
+    const retryButton = document.getElementById('cloud-sync-retry');
+    if (retryButton) retryButton.disabled = true;
+    setCloudSyncState('checking');
+    try {
+        await loadDbFromCloud();
+        await flushOfflineSyncQueue();
+    } finally {
+        if (retryButton) retryButton.disabled = false;
+        renderCloudSyncStatus();
+    }
 }
 
 function switchAppSection(sectionId) {
@@ -601,6 +677,7 @@ function getOfflineSyncQueue() {
 
 function saveOfflineSyncQueue(queue) {
     saveToStore(APP_STORAGE_KEYS.OFFLINE_SYNC_QUEUE, queue);
+    renderCloudSyncStatus();
 }
 
 function enqueueEquipmentStatusSync(inv, newStatus) {
@@ -617,18 +694,21 @@ function enqueueEquipmentStatusSync(inv, newStatus) {
 }
 
 async function sendEquipmentStatusSync(transaction) {
-    await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors', 
-            credentials: 'include',
-            body: JSON.stringify(withGoogleToken({
-                type: 'updateEquipmentStatus',
-                inv: transaction.inv,
-                status: transaction.status,
-                timestamp: transaction.timestamp
-            })),
-            headers: { 'Content-Type': 'text/plain' }
-        });
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'cors',
+        body: JSON.stringify(withGoogleToken({
+            type: 'updateEquipmentStatus',
+            inv: transaction.inv,
+            status: transaction.status,
+            timestamp: transaction.timestamp
+        })),
+        headers: { 'Content-Type': 'text/plain' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    if (result.success !== true) throw new Error(result.error || 'Сервер не подтвердил обновление статуса');
+    markCloudSyncSuccess();
 }
 
 async function flushOfflineSyncQueue() {
@@ -644,8 +724,9 @@ async function flushOfflineSyncQueue() {
                 );
                 saveOfflineSyncQueue(currentQueue);
                 console.log(`Отложенный статус ${transaction.inv} отправлен в облако`);
-            } catch (e) {
-                console.warn(`Не удалось отправить статус ${transaction.inv}, оставляем в очереди`);
+            } catch (error) {
+                setCloudSyncState('error');
+                console.warn(`Не удалось отправить статус ${transaction.inv}, оставляем в очереди`, error);
                 break;
             }
         }
@@ -669,6 +750,7 @@ async function syncEquipmentStatusToGoogle(inv, newStatus) {
         console.log(`Статус ${transaction.inv} синхронизирован с облаком: ${transaction.status}`);
     } catch (e) {
         enqueueEquipmentStatusSync(transaction.inv, transaction.status);
+        setCloudSyncState('error');
         console.error('Ошибка онлайн-синхронизации:', e);
     }
 }
