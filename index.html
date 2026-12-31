@@ -247,6 +247,7 @@
       cursor: pointer; transition: color .2s, transform .2s, border-color .2s, background .2s;
     }
     .quick-action:hover { color: #fff; transform: translateY(-2px); border-color: rgba(0,240,255,.35); background: rgba(0,240,255,.08); }
+    .mobile-nav { display: none; }
 
     .neon-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     @media (max-width: 768px) { .neon-cards-grid { grid-template-columns: 1fr; } }
@@ -692,6 +693,22 @@
     @media (max-width: 768px) {
       body { padding: 8px 4px !important; }
       .container { padding: 16px 12px !important; border-radius: 16px !important; }
+      body:not(.printing) { padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important; }
+      .mobile-nav {
+        position: fixed; z-index: 900; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 7px;
+        border: 1px solid rgba(0,240,255,.18); border-radius: 19px;
+        background: rgba(7,11,20,.9); box-shadow: 0 15px 40px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.07);
+        backdrop-filter: blur(20px) saturate(140%); transition: opacity .2s, transform .2s;
+      }
+      body.modal-open .mobile-nav { opacity: 0; pointer-events: none; transform: translateY(110%); }
+      .mobile-nav button {
+        min-width: 0; min-height: 51px; padding: 6px 2px; border: 0; border-radius: 13px;
+        color: var(--text-muted); background: transparent; font: inherit; font-size: 8px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: .02em; cursor: pointer;
+      }
+      .mobile-nav button span { display: block; margin-bottom: 3px; font-size: 19px; line-height: 1; }
+      .mobile-nav button.active { color: var(--am-cyan); background: rgba(0,240,255,.09); box-shadow: inset 0 0 0 1px rgba(0,240,255,.13); }
       .app-header { margin-bottom: 20px !important; padding-bottom: 14px !important; }
       .app-title { gap: 10px; }
       .app-logo { width: min(170px, 48vw); height: 64px; padding: 0; }
@@ -1922,7 +1939,14 @@
     </div>
   </div>
 
+  <nav class="mobile-nav" aria-label="Быстрая навигация">
+    <button type="button" data-mobile-target="section-main-menu" class="active" onclick="navigateMobile('home')"><span>⌂</span>Главная</button>
+    <button type="button" data-mobile-target="section-mtb" onclick="navigateMobile('scan')"><span>⌗</span>Сканер</button>
+    <button type="button" data-mobile-target="dbModal" onclick="navigateMobile('db')"><span>▦</span>База</button>
+    <button type="button" data-mobile-target="contactsModal" onclick="navigateMobile('contacts')"><span>◉</span>Контакты</button>
+  </nav>
+
   <script src="equipment.js"></script>
-  <script src="app.js?v=15" defer></script>
+  <script src="app.js?v=16" defer></script>
 </body>
 </html>

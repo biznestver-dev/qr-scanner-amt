@@ -607,7 +607,43 @@ function switchAppSection(sectionId) {
     document.querySelectorAll('.app-section').forEach(sec => sec.classList.remove('active-section'));
     const el = document.getElementById(sectionId);
     if (el) el.classList.add('active-section');
+    updateMobileNav();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigateMobile(target) {
+    if (target === 'home') {
+        switchAppSection('section-main-menu');
+    } else if (target === 'scan') {
+        openScannerSection();
+    } else if (target === 'db') {
+        openDbModal();
+    } else if (target === 'contacts') {
+        openContactsModalFromMenu();
+    }
+    updateMobileNav();
+}
+
+function updateMobileNav() {
+    const openModal = [...document.querySelectorAll('.modal')]
+        .find(modal => window.getComputedStyle(modal).display !== 'none');
+    document.body.classList.toggle('modal-open', Boolean(openModal));
+    let activeTarget = document.querySelector('.app-section.active-section')?.id;
+    if (activeTarget === 'section-main-champ') activeTarget = 'section-main-menu';
+    if (openModal?.id === 'dbModal') activeTarget = 'dbModal';
+    if (openModal?.id === 'contactsModal') activeTarget = 'contactsModal';
+    document.querySelectorAll('.mobile-nav button').forEach(button => {
+        button.classList.toggle('active', button.dataset.mobileTarget === activeTarget);
+    });
+}
+
+function observeModalNavigation() {
+    const observer = new MutationObserver(updateMobileNav);
+    document.querySelectorAll('.modal').forEach(modal => observer.observe(modal, {
+        attributes: true,
+        attributeFilter: ['style', 'class']
+    }));
+    updateMobileNav();
 }
 
 function openCallSheetModalFromMenu() { openCallSheetModal(); }
@@ -628,6 +664,7 @@ function initDashboardTools() {
     const results = document.getElementById('global-search-results');
     if (!input || !results) return;
 
+    observeModalNavigation();
     updateDashboardStats();
     input.addEventListener('input', () => renderGlobalSearch(input.value));
     input.addEventListener('keydown', event => {
