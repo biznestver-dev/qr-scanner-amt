@@ -636,14 +636,37 @@ function initNetworkStatusListener() {
     const headerEl = document.querySelector('.app-header');
     if (!headerEl) return;
 
+    const cloudStatus = document.getElementById('cloud-sync-status');
+    let statusWrap = document.getElementById('network-status-wrap');
+    if (!statusWrap) {
+        statusWrap = document.createElement('div');
+        statusWrap.id = 'network-status-wrap';
+        statusWrap.className = 'network-status-wrap';
+        headerEl.appendChild(statusWrap);
+        if (cloudStatus) statusWrap.appendChild(cloudStatus);
+    }
+
     let badge = document.getElementById('network-status-badge');
     if (!badge) {
         badge = document.createElement('div');
         badge.id = 'network-status-badge';
+        badge.className = 'network-status-badge';
         badge.style.cssText = 'font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase;';
         badge.setAttribute('role', 'status');
         badge.setAttribute('aria-live', 'polite');
-        headerEl.appendChild(badge);
+        statusWrap.prepend(badge);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'sync-toggle';
+        toggle.textContent = 'Синхронизация ▾';
+        toggle.setAttribute('aria-controls', 'cloud-sync-status');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', () => {
+            const visible = cloudStatus?.classList.toggle('visible');
+            toggle.setAttribute('aria-expanded', String(Boolean(visible)));
+            toggle.textContent = visible ? 'Синхронизация ▴' : 'Синхронизация ▾';
+        });
+        badge.insertAdjacentElement('afterend', toggle);
     }
 
     const updateStatus = () => {

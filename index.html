@@ -133,11 +133,20 @@
       border-bottom: 1px solid var(--glass-border);
     }
     .cloud-sync-status {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin: -18px 0 24px; padding: 10px 14px; border: 1px solid var(--glass-border);
-      border-radius: 12px; background: rgba(9, 12, 21, 0.6); color: var(--text-secondary);
+      display: none; position: absolute; z-index: 30; top: calc(100% + 9px); right: 0; width: 320px;
+      align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 14px;
+      border: 1px solid var(--glass-border); border-radius: 12px; background: rgba(9, 12, 21, 0.97); color: var(--text-secondary);
       font-size: 12px; line-height: 1.5;
+      box-shadow: 0 16px 40px rgba(0,0,0,.45); backdrop-filter: blur(18px);
     }
+    .cloud-sync-status.visible { display: flex; }
+    .network-status-wrap { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .network-status-badge { cursor: default !important; }
+    .sync-toggle {
+      border: 0; background: transparent; color: var(--text-secondary); font: 600 9px 'Plus Jakarta Sans', sans-serif;
+      text-transform: uppercase; letter-spacing: .06em; cursor: pointer; padding: 0 4px;
+    }
+    .sync-toggle:hover { color: var(--am-cyan); }
     .cloud-sync-status[data-state="synced"] { border-color: rgba(16, 185, 129, 0.3); color: #86efac; }
     .cloud-sync-status[data-state="pending"],
     .cloud-sync-status[data-state="checking"] { border-color: rgba(255, 170, 0, 0.35); color: #ffd166; }
@@ -294,6 +303,10 @@
     .config-icon::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 10px; border: 1px solid rgba(var(--config-color),.68); border-radius: 50%; box-shadow: 0 0 10px rgba(var(--config-color),.28); }
     .config-icon svg { width: 40px; height: 40px; z-index: 1; filter: drop-shadow(0 5px 4px rgba(0,0,0,.35)); animation: icon-depth-float 4.8s ease-in-out infinite; }
     .config-icon img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.18); animation: icon-depth-float 4.8s ease-in-out infinite; }
+    .config-card { animation: card-arrive .62s cubic-bezier(.2,.8,.2,1) both; }
+    .config-card:nth-child(2) { animation-delay: 80ms; }
+    .config-card:nth-child(3) { animation-delay: 160ms; }
+    .config-card:hover .config-icon img { animation: icon-hover-float 1.8s ease-in-out infinite; }
     .config-copy strong { display: block; font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
     .config-copy span { display: block; margin-top: 5px; color: var(--text-secondary); font-size: 10px; line-height: 1.35; }
     .mobile-nav { display: none; }
@@ -539,6 +552,10 @@
     @keyframes icon-depth-float {
       0%, 100% { transform: perspective(120px) translateY(0) rotateY(-8deg) rotateX(4deg); }
       50% { transform: perspective(120px) translateY(-3px) rotateY(7deg) rotateX(-2deg); }
+    }
+    @keyframes icon-hover-float {
+      0%, 100% { transform: translateY(0) scale(1.18) rotate(-2deg); }
+      50% { transform: translateY(-3px) scale(1.24) rotate(2deg); }
     }
     @keyframes icon-draw {
       to { stroke-dashoffset: 0; }
@@ -814,13 +831,19 @@
         text-transform: uppercase; letter-spacing: .02em; cursor: pointer;
       }
       .mobile-nav button span { display: block; margin-bottom: 3px; font-size: 19px; line-height: 1; }
+      .mobile-nav button span.mobile-icon { width: 30px; height: 27px; margin: 0 auto 4px; overflow: hidden; border-radius: 8px; }
+      .mobile-nav .mobile-icon img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.18); animation: icon-depth-float 4.8s ease-in-out infinite; filter: saturate(1.15) drop-shadow(0 0 6px rgba(0,240,255,.18)); }
+      .mobile-nav button:nth-child(2) .mobile-icon img { animation-delay: .12s; }
+      .mobile-nav button:nth-child(3) .mobile-icon img { animation-delay: .24s; }
+      .mobile-nav button:nth-child(4) .mobile-icon img { animation-delay: .36s; }
       .mobile-nav button.active { color: var(--am-cyan); background: rgba(0,240,255,.09); box-shadow: inset 0 0 0 1px rgba(0,240,255,.13); }
       .app-header { margin-bottom: 20px !important; padding-bottom: 14px !important; }
       .app-title { gap: 10px; }
       .app-logo { width: min(170px, 48vw); height: 64px; padding: 0; }
       .app-title-text h2 { font-size: 17px; }
-      .access-role-label { font-size: 9px !important; padding: 5px 7px !important; }
-      .cloud-sync-status { margin: -8px 0 16px; align-items: flex-start; }
+      .access-role-label { display: none; }
+      .cloud-sync-status { width: min(320px, calc(100vw - 28px)); right: -2px; }
+      .app-title { flex-wrap: nowrap; }
       .main-menu-view { gap: 20px; }
       .menu-hero { text-align: left; padding: 4px 4px 12px; }
       .menu-hero::after { margin: 14px 0 0; }
@@ -2139,12 +2162,12 @@
 
   <nav class="mobile-nav" aria-label="Быстрая навигация">
     <button type="button" data-mobile-target="section-main-menu" class="active" onclick="navigateMobile('home')"><span>⌂</span>Главная</button>
-    <button type="button" onclick="openPreferencesModal()"><span>⚙</span>Настройки</button>
-    <button type="button" onclick="exportAppConfiguration()"><span>↥</span>Экспорт</button>
-    <button type="button" onclick="document.getElementById('config-import-input').click()"><span>↧</span>Импорт</button>
+    <button type="button" onclick="openPreferencesModal()"><span class="mobile-icon"><img src="./assets/icons/settings-3d.jpg" alt=""></span>Настройки</button>
+    <button type="button" onclick="exportAppConfiguration()"><span class="mobile-icon"><img src="./assets/icons/export-3d.jpg" alt=""></span>Экспорт</button>
+    <button type="button" onclick="document.getElementById('config-import-input').click()"><span class="mobile-icon"><img src="./assets/icons/import-3d.jpg" alt=""></span>Импорт</button>
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=37" defer></script>
+  <script src="app.js?v=39" defer></script>
 </body>
 </html>
