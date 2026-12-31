@@ -1882,11 +1882,15 @@ function renderEmployeesDirectory() {
     const container = document.getElementById('contactsGridContainer');
     if (!container) return;
     const search = (document.getElementById('contactsSearchInput')?.value || '').toLowerCase().trim();
+    const channel = document.getElementById('contactsChannelFilter')?.value || 'all';
     container.innerHTML = '';
     const filtered = EMPLOYEES_LIST.map((emp, originalIndex) => ({ emp, originalIndex })).filter(({ emp }) => {
         const text = `${emp.name} ${emp.role} ${emp.phone} ${emp.email || ''}`.toLowerCase();
-        return !search || text.includes(search);
-    });
+        const channelMatches = channel === 'all' || (channel === 'tg' && emp.tg) || (channel === 'max' && emp.max) || (channel === 'any' && (emp.tg || emp.max));
+        return channelMatches && (!search || text.includes(search));
+    }).sort((a, b) => String(a.emp.name).localeCompare(String(b.emp.name), 'ru'));
+    const count = document.getElementById('contactsResultsCount');
+    if (count) count.textContent = `${filtered.length} из ${EMPLOYEES_LIST.length}`;
     if (filtered.length === 0) { container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Ничего не найдено</p>'; return; }
     filtered.forEach(({ emp, originalIndex }) => {
         const cleanPhone = emp.phone ? emp.phone.replace(/\D/g, '') : '';
@@ -1902,6 +1906,10 @@ function renderEmployeesDirectory() {
             <div class="contact-info">
                 <div>📞 <a href="tel:${escapeHtml(emp.phone)}">${escapeHtml(formatPhoneNumberStr(emp.phone))}</a></div>
                 ${emp.email ? `<div>✉️ <a href="mailto:${escapeHtml(emp.email)}">${escapeHtml(emp.email)}</a></div>` : ''}
+            </div>
+            <div class="contact-quick-actions">
+                <button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(emp.phone || ''))}, 'Телефон')">⧉ Телефон</button>
+                ${emp.email ? `<button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(emp.email))}, 'Email')">⧉ Email</button>` : ''}
             </div>
             <div class="contact-badges">
                 ${emp.tg ? `<a href="https://t.me/+${cleanPhone}" target="_blank" class="contact-badge badge-tg">Telegram</a>` : ''}
@@ -1967,11 +1975,17 @@ function renderVenuesTable() {
     const container = document.getElementById('venuesGridContainer');
     if (!container) return;
     const search = (document.getElementById('venuesSearchInput')?.value || '').toLowerCase().trim();
+    const sort = document.getElementById('venuesSortSelect')?.value || 'name';
     container.innerHTML = '';
     const filtered = VENUES_LIST.map((v, originalIndex) => ({ v, originalIndex })).filter(({ v }) => {
         const text = `${v.name} ${v.address} ${v.manager} ${v.status}`.toLowerCase();
         return !search || text.includes(search);
+    }).sort((a, b) => {
+        if (sort === 'status') return String(a.v.status).localeCompare(String(b.v.status), 'ru') || String(a.v.name).localeCompare(String(b.v.name), 'ru');
+        return String(a.v.name).localeCompare(String(b.v.name), 'ru');
     });
+    const count = document.getElementById('venuesResultsCount');
+    if (count) count.textContent = `${filtered.length} из ${VENUES_LIST.length}`;
 
     if (filtered.length === 0) {
         container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Ничего не найдено</p>';
@@ -1994,9 +2008,53 @@ function renderVenuesTable() {
                 <div>👤 <b>Ответственный:</b> ${escapeHtml(v.manager || '—')}</div>
                 ${v.phone ? `<div>📞 <a href="tel:${escapeHtml(v.phone)}">${escapeHtml(formatPhoneNumberStr(v.phone))}</a></div>` : ''}
             </div>
+            <div class="contact-quick-actions">
+                <button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(v.address || ''))}, 'Адрес')">⧉ Адрес</button>
+                ${v.phone ? `<button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(v.phone))}, 'Телефон')">⧉ Телефон</button>` : ''}
+            </div>
         `;
         container.appendChild(card);
     });
+}
+
+async function copyDirectoryValue(value, label) {
+    const text = String(value || '').trim();
+    if (!text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${label} скопирован`);
+    } catch (error) {
+        console.warn('Не удалось скопировать значение', error);
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        showToast(`${label} скопирован`);
+    }
+}
+
+function showToast(message) {
+    let toast = document.getElementById('app-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'app-toast';
+        toast.style.cssText = 'position:fixed;z-index:2100;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:10px 14px;border:1px solid rgba(0,240,255,.3);border-radius:10px;background:rgba(7,11,20,.95);color:#fff;font:600 11px Plus Jakarta Sans,sans-serif;box-shadow:0 12px 35px rgba(0,0,0,.45);opacity:0;transition:.2s;pointer-events:none;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    requestAnimationFrame(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translate(-50%,0)';
+    });
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%,12px)';
+    }, 1800);
 }
 
 function openVenueEditorModal(idx = -1) {

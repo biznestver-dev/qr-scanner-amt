@@ -614,6 +614,15 @@
     .contact-info { font-size: 13px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
     .contact-info a { color: var(--text-primary); text-decoration: none; font-family: 'JetBrains Mono', monospace; }
     .contact-info a:hover { color: var(--am-cyan); text-decoration: underline; }
+    .directory-tools { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .directory-tools input, .directory-tools select { padding: 11px 12px; border-radius: 11px; font-size: 12px; }
+    .directory-count { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+    .contact-quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .contact-copy-btn {
+      padding: 5px 8px; border: 1px solid var(--glass-border); border-radius: 7px; background: rgba(255,255,255,.035);
+      color: var(--text-secondary); font: inherit; font-size: 9px; cursor: pointer;
+    }
+    .contact-copy-btn:hover { color: var(--am-cyan); border-color: rgba(0,240,255,.3); }
 
     .contact-badges { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
     .contact-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; display: inline-flex; align-items: center; }
@@ -751,6 +760,8 @@
       .db-results-count { padding: 4px 2px; }
       .db-clear-filters { width: 100%; }
       .debtors-tools { grid-template-columns: 1fr; }
+      .directory-tools { grid-template-columns: 1fr 1fr; }
+      .directory-count { grid-column: 1 / -1; }
 
       #callSheetModal .modal-content { padding: 10px 10px 0; }
       #callSheetModal .modal-header { position: sticky; top: -10px; z-index: 2; padding: 4px 0 10px; background: #090c15; }
@@ -1295,7 +1306,16 @@
           <button class="close-btn" onclick="closeContactsModal()">&times;</button>
         </div>
       </div>
-      <div class="search-bar"><input type="text" id="contactsSearchInput" placeholder="Поиск по сотрудникам..." oninput="renderEmployeesDirectory()"></div>
+      <div class="directory-tools">
+        <input type="search" id="contactsSearchInput" placeholder="Поиск по сотрудникам..." aria-label="Поиск контактов" oninput="renderEmployeesDirectory()">
+        <select id="contactsChannelFilter" aria-label="Фильтр мессенджера" onchange="renderEmployeesDirectory()">
+          <option value="all">Все контакты</option>
+          <option value="tg">Telegram</option>
+          <option value="max">MAX</option>
+          <option value="any">Есть мессенджер</option>
+        </select>
+        <span id="contactsResultsCount" class="directory-count"></span>
+      </div>
       <div class="contacts-grid" id="contactsGridContainer"></div>
     </div>
   </div>
@@ -1312,7 +1332,14 @@
           <button class="close-btn" onclick="closeVenuesModal()">&times;</button>
         </div>
       </div>
-      <div class="search-bar"><input type="text" id="venuesSearchInput" placeholder="Поиск по площадкам..." oninput="renderVenuesTable()"></div>
+      <div class="directory-tools">
+        <input type="search" id="venuesSearchInput" placeholder="Поиск по площадкам..." aria-label="Поиск площадок" oninput="renderVenuesTable()">
+        <select id="venuesSortSelect" aria-label="Сортировка площадок" onchange="renderVenuesTable()">
+          <option value="name">По названию</option>
+          <option value="status">По статусу</option>
+        </select>
+        <span id="venuesResultsCount" class="directory-count"></span>
+      </div>
       <div class="venues-grid" id="venuesGridContainer"></div>
     </div>
   </div>
@@ -1963,6 +1990,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=18" defer></script>
 </body>
 </html>
