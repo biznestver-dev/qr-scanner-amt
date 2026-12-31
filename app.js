@@ -14,7 +14,8 @@ const APP_STORAGE_KEYS = {
     CS_HISTORY: 'artmasters_callsheet_history',
     CS_DRAFT: 'artmasters_callsheet_draft',
     CS_TEMPLATES: 'artmasters_cs_templates',
-    SCAN_HISTORY: 'artmasters_scan_history'
+    SCAN_HISTORY: 'artmasters_scan_history',
+    UI_PREFERENCES: 'artmasters_ui_preferences'
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6XQyX1upzSIrbq7zw37ZDi3F2giOy9ZbBY8VkjBkN8LiDkAXp0tXh85aKw9lDn8u2/exec";
@@ -305,6 +306,7 @@ function initData() {
     CHAMP_CONTACTS_LIST = loadFromStore(APP_STORAGE_KEYS.CHAMP_CONTACTS, DEFAULT_CHAMP_CONTACTS);
     CS_TEMPLATES_LIST = normalizeCsTemplates(loadFromStore(APP_STORAGE_KEYS.CS_TEMPLATES, DEFAULT_CS_TEMPLATES));
     saveToStore(APP_STORAGE_KEYS.CS_TEMPLATES, CS_TEMPLATES_LIST);
+    applyInterfacePreferences();
 
     const savedDb = localStorage.getItem(APP_STORAGE_KEYS.EQUIPMENT_DB);
     if (savedDb) {
@@ -353,6 +355,61 @@ function initUI() {
     initTelegramWebApp();
     initQrScanner();
     renderScanHistory();
+}
+
+function openPreferencesModal() {
+    syncPreferenceControls();
+    document.getElementById('preferencesModal').style.display = 'flex';
+}
+
+function closePreferencesModal() {
+    document.getElementById('preferencesModal').style.display = 'none';
+}
+
+function getInterfacePreferences() {
+    const prefs = loadFromStore(APP_STORAGE_KEYS.UI_PREFERENCES, {});
+    return prefs && typeof prefs === 'object' && !Array.isArray(prefs)
+        ? {
+            reducedMotion: Boolean(prefs.reducedMotion),
+            highContrast: Boolean(prefs.highContrast),
+            compact: Boolean(prefs.compact)
+        }
+        : { reducedMotion: false, highContrast: false, compact: false };
+}
+
+function applyInterfacePreferences() {
+    const prefs = getInterfacePreferences();
+    document.body.classList.toggle('ui-reduced-motion', prefs.reducedMotion);
+    document.body.classList.toggle('ui-high-contrast', prefs.highContrast);
+    document.body.classList.toggle('ui-compact', prefs.compact);
+    syncPreferenceControls();
+}
+
+function syncPreferenceControls() {
+    const prefs = getInterfacePreferences();
+    const reduced = document.getElementById('pref-reduced-motion');
+    const contrast = document.getElementById('pref-high-contrast');
+    const compact = document.getElementById('pref-compact');
+    if (reduced) reduced.checked = prefs.reducedMotion;
+    if (contrast) contrast.checked = prefs.highContrast;
+    if (compact) compact.checked = prefs.compact;
+}
+
+function saveInterfacePreferences() {
+    const prefs = {
+        reducedMotion: Boolean(document.getElementById('pref-reduced-motion')?.checked),
+        highContrast: Boolean(document.getElementById('pref-high-contrast')?.checked),
+        compact: Boolean(document.getElementById('pref-compact')?.checked)
+    };
+    saveToStore(APP_STORAGE_KEYS.UI_PREFERENCES, prefs);
+    applyInterfacePreferences();
+    showToast('Настройки сохранены');
+}
+
+function resetInterfacePreferences() {
+    localStorage.removeItem(APP_STORAGE_KEYS.UI_PREFERENCES);
+    applyInterfacePreferences();
+    showToast('Настройки сброшены');
 }
 
 async function initAccessMode() {

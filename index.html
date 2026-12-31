@@ -248,6 +248,23 @@
     }
     .quick-action:hover { color: #fff; transform: translateY(-2px); border-color: rgba(0,240,255,.35); background: rgba(0,240,255,.08); }
     .mobile-nav { display: none; }
+    .preferences-list { display: grid; gap: 12px; max-width: 560px; margin: 0 auto; }
+    .preference-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 15px 16px;
+      border: 1px solid var(--glass-border); border-radius: 14px; background: rgba(255,255,255,.035);
+    }
+    .preference-copy strong { display: block; color: #fff; font-size: 13px; }
+    .preference-copy span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
+    .preference-row input { flex: 0 0 auto; width: 19px; height: 19px; accent-color: var(--am-cyan); cursor: pointer; }
+    body.ui-compact .neon-card { min-height: 112px; padding: 17px; }
+    body.ui-compact .main-menu-view { gap: 18px; }
+    body.ui-compact .dashboard-tools { gap: 11px; }
+    body.ui-high-contrast { --text-secondary: #d4dce8; --text-muted: #aab6ca; --glass-border: rgba(255,255,255,.22); }
+    body.ui-high-contrast .neon-card, body.ui-high-contrast .quick-stat, body.ui-high-contrast .contact-card,
+    body.ui-high-contrast .venue-card, body.ui-high-contrast .schedule-card { border-color: rgba(var(--card-color, 0,240,255), .55); }
+    body.ui-reduced-motion *, body.ui-reduced-motion *::before, body.ui-reduced-motion *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
 
     .neon-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     @media (max-width: 768px) { .neon-cards-grid { grid-template-columns: 1fr; } }
@@ -1080,6 +1097,7 @@
           </button>
         </div>
         <div class="config-actions" style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px;">
+          <button class="add-row-btn" onclick="openPreferencesModal()">⚙️ Настройки</button>
           <button class="add-row-btn" onclick="exportAppConfiguration()">📤 Экспорт конфигурации</button>
           <button class="add-row-btn" onclick="document.getElementById('config-import-input').click()">📥 Импорт конфигурации</button>
           <input type="file" id="config-import-input" accept="application/json,.json" onchange="importAppConfiguration(event)" style="display: none;">
@@ -1298,6 +1316,30 @@
   </div>
 
   <!-- МОДАЛЬНЫЕ ОКНА -->
+  <div id="preferencesModal" class="modal">
+    <div class="modal-content" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Настройки интерфейса</h3>
+        <button class="close-btn" onclick="closePreferencesModal()">&times;</button>
+      </div>
+      <div class="preferences-list">
+        <label class="preference-row">
+          <span class="preference-copy"><strong>Уменьшить анимации</strong><span>Отключает фоновые, входные и hover-анимации.</span></span>
+          <input id="pref-reduced-motion" type="checkbox" onchange="saveInterfacePreferences()">
+        </label>
+        <label class="preference-row">
+          <span class="preference-copy"><strong>Повышенный контраст</strong><span>Усиливает рамки и вторичный текст в карточках и таблицах.</span></span>
+          <input id="pref-high-contrast" type="checkbox" onchange="saveInterfacePreferences()">
+        </label>
+        <label class="preference-row">
+          <span class="preference-copy"><strong>Компактный режим</strong><span>Уменьшает отступы карточек и показывает больше содержимого.</span></span>
+          <input id="pref-compact" type="checkbox" onchange="saveInterfacePreferences()">
+        </label>
+        <button type="button" class="btn" onclick="resetInterfacePreferences()">Сбросить настройки</button>
+      </div>
+    </div>
+  </div>
+
   <div id="contactsModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -2005,6 +2047,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=21" defer></script>
+  <script src="app.js?v=22" defer></script>
 </body>
 </html>
