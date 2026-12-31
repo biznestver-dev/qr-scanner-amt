@@ -808,6 +808,7 @@
       .neon-card::after { display: none; }
       .neon-card:hover { transform: none; }
       .config-actions > button { flex: 1 1 100%; }
+      .config-actions { display: none !important; }
 
       .modal { padding: 0; align-items: stretch; overflow-x: hidden; }
       .modal-content { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 14px 12px; overflow-x: hidden; }
@@ -1029,23 +1030,6 @@
         <div class="menu-hero">
           <h3>Панель управления</h3>
           <p>Выберите нужный раздел для работы с оборудованием, документами и командой</p>
-        </div>
-
-        <div class="dashboard-tools">
-          <div class="global-search">
-            <div class="global-search-shell">
-              <span aria-hidden="true">⌕</span>
-              <input id="global-search-input" type="search" autocomplete="off" placeholder="Поиск оборудования, контактов, площадок…" aria-label="Глобальный поиск" aria-controls="global-search-results" aria-expanded="false">
-              <kbd class="global-search-shortcut" aria-hidden="true">/</kbd>
-            </div>
-            <div id="global-search-results" class="global-search-results" role="listbox" hidden></div>
-          </div>
-          <div class="quick-actions" aria-label="Быстрые действия">
-            <button class="quick-action" type="button" onclick="openScannerSection()">📷 Сканировать</button>
-            <button class="quick-action" type="button" onclick="openDbModal()">📦 База МТБ</button>
-            <button class="quick-action" type="button" onclick="openCallSheetModalFromMenu()">📋 Вызывной</button>
-            <button class="quick-action" type="button" onclick="openContactsModalFromMenu()">👥 Контакты</button>
-          </div>
         </div>
 
         <div class="neon-cards-grid">
@@ -1400,7 +1384,6 @@
         </label>
         <button type="button" class="btn" onclick="resetInterfacePreferences()">Сбросить настройки</button>
         <div class="shortcut-list" aria-label="Горячие клавиши">
-          <kbd>/</kbd><span>Открыть глобальный поиск</span>
           <kbd>Alt + H</kbd><span>Главное меню</span>
           <kbd>Alt + S</kbd><span>Сканер оборудования</span>
           <kbd>Alt + B</kbd><span>База МТБ</span>
@@ -2111,12 +2094,12 @@
 
   <nav class="mobile-nav" aria-label="Быстрая навигация">
     <button type="button" data-mobile-target="section-main-menu" class="active" onclick="navigateMobile('home')"><span>⌂</span>Главная</button>
-    <button type="button" data-mobile-target="section-mtb" onclick="navigateMobile('scan')"><span>⌗</span>Сканер</button>
-    <button type="button" data-mobile-target="dbModal" onclick="navigateMobile('db')"><span>▦</span>База</button>
-    <button type="button" data-mobile-target="contactsModal" onclick="navigateMobile('contacts')"><span>◉</span>Контакты</button>
+    <button type="button" onclick="openPreferencesModal()"><span>⚙</span>Настройки</button>
+    <button type="button" onclick="exportAppConfiguration()"><span>↥</span>Экспорт</button>
+    <button type="button" onclick="document.getElementById('config-import-input').click()"><span>↧</span>Импорт</button>
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=34" defer></script>
+  <script src="app.js?v=35" defer></script>
 </body>
 </html>

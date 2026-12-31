@@ -862,9 +862,8 @@ function quickSearchEquipmentBusy() {
 function initDashboardTools() {
     const input = document.getElementById('global-search-input');
     const results = document.getElementById('global-search-results');
-    if (!input || !results) return;
-
     observeModalNavigation();
+    if (!input || !results) return;
     updateDashboardStats();
     input.addEventListener('input', () => renderGlobalSearch(input.value));
     input.addEventListener('keydown', event => {
