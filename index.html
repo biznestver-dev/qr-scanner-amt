@@ -192,6 +192,62 @@
     }
     .menu-hero p { max-width: 610px; margin: 0 auto; font-size: 14px; color: #aab6ca; line-height: 1.65; }
 
+    .dashboard-tools {
+      display: grid; gap: 16px; margin: -6px 0 2px;
+    }
+    .quick-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    .quick-stat {
+      appearance: none; min-width: 0; padding: 13px 15px; border: 1px solid var(--glass-border);
+      border-radius: 14px; color: inherit; background: rgba(9, 12, 21, 0.48); text-align: left;
+      cursor: pointer; transition: transform .22s ease, border-color .22s ease, background .22s ease;
+    }
+    .quick-stat:hover { transform: translateY(-2px); border-color: rgba(var(--stat-color), .5); background: rgba(var(--stat-color), .07); }
+    .quick-stat strong { display: block; color: rgb(var(--stat-color)); font-size: 22px; line-height: 1.1; }
+    .quick-stat span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    .global-search { position: relative; }
+    .global-search-shell {
+      display: flex; align-items: center; gap: 10px; padding: 0 14px;
+      border: 1px solid rgba(0, 240, 255, .2); border-radius: 15px;
+      background: rgba(7, 11, 20, .74); transition: border-color .2s, box-shadow .2s;
+    }
+    .global-search-shell:focus-within { border-color: rgba(0, 240, 255, .7); box-shadow: 0 0 0 4px rgba(0, 240, 255, .06), 0 12px 30px rgba(0,0,0,.25); }
+    .global-search-shell input {
+      min-width: 0; padding: 14px 0; border: 0; border-radius: 0; background: transparent;
+      box-shadow: none; color: var(--text-primary); font-size: 13px;
+    }
+    .global-search-shell input::placeholder { color: var(--text-muted); opacity: 1; }
+    .global-search-shell input:focus { background: transparent; }
+    .global-search-shortcut {
+      flex: 0 0 auto; min-width: 25px; padding: 3px 6px; border: 1px solid var(--glass-border);
+      border-radius: 6px; color: var(--text-muted); background: rgba(255,255,255,.04); text-align: center; font: 11px 'JetBrains Mono', monospace;
+    }
+    .global-search-results {
+      position: absolute; inset: calc(100% + 8px) 0 auto; z-index: 20; max-height: 330px; overflow: auto;
+      padding: 7px; border: 1px solid rgba(0, 240, 255, .2); border-radius: 15px;
+      background: rgba(7, 11, 20, .97); box-shadow: 0 22px 55px rgba(0,0,0,.62);
+      backdrop-filter: blur(18px);
+    }
+    .global-search-results[hidden] { display: none; }
+    .global-search-result {
+      width: 100%; display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px;
+      padding: 10px; border: 0; border-radius: 10px; color: inherit; background: transparent; text-align: left; cursor: pointer;
+    }
+    .global-search-result:hover, .global-search-result:focus-visible { background: rgba(0,240,255,.07); outline: none; }
+    .global-search-result-icon { font-size: 18px; text-align: center; }
+    .global-search-result strong { display: block; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 12px; white-space: nowrap; }
+    .global-search-result small { display: block; overflow: hidden; margin-top: 3px; color: var(--text-secondary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .global-search-category { color: var(--am-cyan); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .global-search-empty { padding: 18px; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .quick-action {
+      min-height: 42px; padding: 9px 10px; border: 1px solid var(--glass-border); border-radius: 11px;
+      background: rgba(255,255,255,.035); color: var(--text-secondary); font: inherit; font-size: 10px; font-weight: 800;
+      cursor: pointer; transition: color .2s, transform .2s, border-color .2s, background .2s;
+    }
+    .quick-action:hover { color: #fff; transform: translateY(-2px); border-color: rgba(0,240,255,.35); background: rgba(0,240,255,.08); }
+
     .neon-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     @media (max-width: 768px) { .neon-cards-grid { grid-template-columns: 1fr; } }
 
@@ -611,6 +667,11 @@
       .menu-hero { text-align: left; padding: 4px 4px 12px; }
       .menu-hero::after { margin: 14px 0 0; }
       .menu-hero p { margin: 0; font-size: 13px; }
+      .quick-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .quick-stat { padding: 10px; }
+      .quick-stat strong { font-size: 19px; }
+      .quick-stat span { font-size: 8px; }
+      .quick-actions { grid-template-columns: 1fr 1fr; }
       .neon-card { min-height: 118px; padding: 16px; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; border-radius: 18px; }
       .neon-card-icon { width: 62px; height: 62px; border-radius: 19px; }
       .neon-card-icon svg, .neon-card-icon .icon-3d { width: 43px; height: 43px; }
@@ -822,6 +883,34 @@
         <div class="menu-hero">
           <h3>Панель управления</h3>
           <p>Выберите нужный раздел для работы с оборудованием, документами и командой</p>
+        </div>
+
+        <div class="dashboard-tools">
+          <div class="quick-stats" aria-label="Быстрая сводка">
+            <button class="quick-stat" type="button" style="--stat-color: 0, 240, 255;" onclick="openDbModal()">
+              <strong id="quick-stat-equipment">—</strong><span>Единиц в базе</span>
+            </button>
+            <button class="quick-stat" type="button" style="--stat-color: 255, 42, 109;" onclick="quickSearchEquipmentBusy()">
+              <strong id="quick-stat-busy">—</strong><span>На площадках</span>
+            </button>
+            <button class="quick-stat" type="button" style="--stat-color: 16, 185, 129;" onclick="openContactsModalFromMenu()">
+              <strong id="quick-stat-contacts">—</strong><span>Контактов</span>
+            </button>
+          </div>
+          <div class="global-search">
+            <div class="global-search-shell">
+              <span aria-hidden="true">⌕</span>
+              <input id="global-search-input" type="search" autocomplete="off" placeholder="Поиск оборудования, контактов, площадок…" aria-label="Глобальный поиск" aria-controls="global-search-results" aria-expanded="false">
+              <kbd class="global-search-shortcut" aria-hidden="true">/</kbd>
+            </div>
+            <div id="global-search-results" class="global-search-results" role="listbox" hidden></div>
+          </div>
+          <div class="quick-actions" aria-label="Быстрые действия">
+            <button class="quick-action" type="button" onclick="openScannerSection()">📷 Сканировать</button>
+            <button class="quick-action" type="button" onclick="openDbModal()">📦 База МТБ</button>
+            <button class="quick-action" type="button" onclick="openCallSheetModalFromMenu()">📋 Вызывной</button>
+            <button class="quick-action" type="button" onclick="openContactsModalFromMenu()">👥 Контакты</button>
+          </div>
         </div>
 
         <div class="neon-cards-grid">
@@ -1763,6 +1852,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>

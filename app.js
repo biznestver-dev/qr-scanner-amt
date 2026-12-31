@@ -326,6 +326,7 @@ async function loadDbFromCloud() {
         }
         window.EQUIPMENT_DB = data;
         saveToStore(APP_STORAGE_KEYS.EQUIPMENT_DB, data);
+        updateDashboardStats();
         markCloudSyncSuccess();
         console.log('База МТБ синхронизирована с облаком');
         if (document.getElementById('dbModal')?.style.display === 'flex') {
@@ -342,6 +343,7 @@ async function loadDbFromCloud() {
 function initUI() {
     setDefaultReturnDate();
     updateInvActionButton();
+    initDashboardTools();
     registerServiceWorker();
     startEquipmentPolling();
     loadDbFromCloud();
@@ -608,6 +610,197 @@ function switchAppSection(sectionId) {
 
 function openCallSheetModalFromMenu() { openCallSheetModal(); }
 function openContactsModalFromMenu() { openContactsModal(); }
+
+function openScannerSection() {
+    switchAppSection('section-mtb');
+    window.setTimeout(() => document.getElementById('inv-input')?.focus(), 250);
+}
+
+function quickSearchEquipmentBusy() {
+    openDbModal();
+    setDbStatusFilter('busy');
+}
+
+function initDashboardTools() {
+    const input = document.getElementById('global-search-input');
+    const results = document.getElementById('global-search-results');
+    if (!input || !results) return;
+
+    updateDashboardStats();
+    input.addEventListener('input', () => renderGlobalSearch(input.value));
+    input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            results.querySelector('.global-search-result')?.focus();
+        } else if (event.key === 'Escape') {
+            closeGlobalSearch();
+        }
+    });
+    results.addEventListener('keydown', event => {
+        const buttons = [...results.querySelectorAll('.global-search-result')];
+        const current = buttons.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' && current < buttons.length - 1) {
+            event.preventDefault();
+            buttons[current + 1].focus();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (current > 0) buttons[current - 1].focus();
+            else input.focus();
+        } else if (event.key === 'Escape') {
+            closeGlobalSearch();
+            input.focus();
+        }
+    });
+    document.addEventListener('keydown', event => {
+        const tag = document.activeElement?.tagName;
+        if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+            event.preventDefault();
+            switchAppSection('section-main-menu');
+            window.setTimeout(() => input.focus(), 100);
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!event.target.closest('.global-search')) closeGlobalSearch();
+    });
+}
+
+function updateDashboardStats() {
+    const equipment = Object.values(window.EQUIPMENT_DB || {});
+    const busy = equipment.filter(item => {
+        const status = String(item.status || 'В офисе').toLowerCase();
+        return !status.includes('свобод') && !status.includes('офис');
+    }).length;
+    const equipmentCount = document.getElementById('quick-stat-equipment');
+    const busyCount = document.getElementById('quick-stat-busy');
+    const contactsCount = document.getElementById('quick-stat-contacts');
+    if (equipmentCount) equipmentCount.textContent = equipment.length;
+    if (busyCount) busyCount.textContent = busy;
+    if (contactsCount) contactsCount.textContent = EMPLOYEES_LIST.length + CHAMP_CONTACTS_LIST.length;
+}
+
+function buildGlobalSearchItems() {
+    const equipment = Object.values(window.EQUIPMENT_DB || {}).map(item => ({
+        icon: '📦',
+        title: `${item.inv || ''} — ${item.name || ''}`.trim(),
+        subtitle: `${item.category || ''} · ${item.status || 'В офисе'}`,
+        category: 'МТБ',
+        query: `${item.inv || ''} ${item.name || ''}`,
+        action: () => openGlobalSearchTarget('equipment', `${item.inv || ''}`.trim())
+    }));
+    const employees = EMPLOYEES_LIST.map(item => ({
+        icon: '👤',
+        title: item.name || '',
+        subtitle: `${item.role || ''} · ${formatPhoneNumberStr(item.phone || '')}`,
+        category: 'Контакт',
+        query: `${item.name || ''} ${item.role || ''} ${item.phone || ''} ${item.email || ''}`,
+        action: () => openGlobalSearchTarget('contacts', item.name || '')
+    }));
+    const venues = VENUES_LIST.map(item => ({
+        icon: '📍',
+        title: item.name || '',
+        subtitle: `${item.address || ''} · ${item.manager || ''}`,
+        category: 'Площадка',
+        query: `${item.name || ''} ${item.address || ''} ${item.manager || ''}`,
+        action: () => openGlobalSearchTarget('venues', item.name || '')
+    }));
+    const schedule = SCHEDULE_LIST.map(item => ({
+        icon: '🗓️',
+        title: item.comp || '',
+        subtitle: `${item.time || ''} · ${item.location || ''}`,
+        category: 'Расписание',
+        query: `${item.time || ''} ${item.comp || ''} ${item.participant || ''} ${item.location || ''}`,
+        action: () => openGlobalSearchTarget('schedule', item.comp || '')
+    }));
+    const managers = CHAMP_CONTACTS_LIST.map(item => ({
+        icon: '🎧',
+        title: item.name || '',
+        subtitle: `${item.dept || ''} · ${item.task || ''}`,
+        category: 'Менеджер',
+        query: `${item.name || ''} ${item.dept || ''} ${item.task || ''} ${item.phone || ''}`,
+        action: () => openGlobalSearchTarget('managers', item.name || '')
+    }));
+    return [...equipment, ...employees, ...venues, ...schedule, ...managers];
+}
+
+function renderGlobalSearch(value) {
+    const input = document.getElementById('global-search-input');
+    const container = document.getElementById('global-search-results');
+    if (!input || !container) return;
+    const query = String(value || '').trim().toLocaleLowerCase('ru');
+    if (query.length < 2) {
+        closeGlobalSearch();
+        return;
+    }
+
+    const matches = buildGlobalSearchItems()
+        .filter(item => item.query.toLocaleLowerCase('ru').includes(query))
+        .slice(0, 12);
+    container.replaceChildren();
+    if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'global-search-empty';
+        empty.textContent = 'Ничего не найдено';
+        container.appendChild(empty);
+    } else {
+        matches.forEach(item => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'global-search-result';
+            button.setAttribute('role', 'option');
+
+            const icon = document.createElement('span');
+            icon.className = 'global-search-result-icon';
+            icon.textContent = item.icon;
+            const details = document.createElement('span');
+            const title = document.createElement('strong');
+            title.textContent = item.title;
+            const subtitle = document.createElement('small');
+            subtitle.textContent = item.subtitle;
+            details.append(title, subtitle);
+            const category = document.createElement('span');
+            category.className = 'global-search-category';
+            category.textContent = item.category;
+            button.append(icon, details, category);
+            button.addEventListener('click', item.action);
+            container.appendChild(button);
+        });
+    }
+    container.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+}
+
+function closeGlobalSearch() {
+    const input = document.getElementById('global-search-input');
+    const container = document.getElementById('global-search-results');
+    if (container) container.hidden = true;
+    input?.setAttribute('aria-expanded', 'false');
+}
+
+function setModalSearch(inputId, query, render) {
+    const input = document.getElementById(inputId);
+    if (input) input.value = query;
+    render();
+}
+
+function openGlobalSearchTarget(type, query) {
+    closeGlobalSearch();
+    if (type === 'equipment') {
+        openDbModal();
+        setModalSearch('dbSearchInput', query, filterDbTable);
+    } else if (type === 'contacts') {
+        openContactsModal();
+        setModalSearch('contactsSearchInput', query, renderEmployeesDirectory);
+    } else if (type === 'venues') {
+        openVenuesModal();
+        setModalSearch('venuesSearchInput', query, renderVenuesTable);
+    } else if (type === 'schedule') {
+        openScheduleModal();
+        setModalSearch('scheduleSearchInput', query, renderScheduleTable);
+    } else if (type === 'managers') {
+        openChampContactsModal();
+        setModalSearch('champContactsSearchInput', query, renderChampContactsTable);
+    }
+}
 
 function loadFromStore(key, def) {
     const s = localStorage.getItem(key);
@@ -1540,6 +1733,7 @@ function saveContactData() {
     if (!data.name || !data.phone) { alert('Заполните обязательные поля!'); return; }
     if (idx >= 0) EMPLOYEES_LIST[idx] = data; else EMPLOYEES_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.EMPLOYEES, EMPLOYEES_LIST);
+    updateDashboardStats();
     closeContactEditorModal(); renderEmployeesDirectory();
 }
 
@@ -1547,6 +1741,7 @@ function deleteContact(idx) {
     if (confirm(`Удалить контакт ${EMPLOYEES_LIST[idx].name}?`)) {
         EMPLOYEES_LIST.splice(idx, 1);
         saveToStore(APP_STORAGE_KEYS.EMPLOYEES, EMPLOYEES_LIST);
+        updateDashboardStats();
         renderEmployeesDirectory();
     }
 }
@@ -1782,6 +1977,7 @@ function saveChampContactData() {
     if (!data.dept || !data.name || !data.phone) { alert('Заполните поля!'); return; }
     if (idx >= 0) CHAMP_CONTACTS_LIST[idx] = data; else CHAMP_CONTACTS_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.CHAMP_CONTACTS, CHAMP_CONTACTS_LIST);
+    updateDashboardStats();
     closeChampContactEditorModal(); renderChampContactsTable();
 }
 
@@ -1789,6 +1985,7 @@ function deleteChampContact(idx) {
     if (confirm(`Удалить контакт ${CHAMP_CONTACTS_LIST[idx].name}?`)) {
         CHAMP_CONTACTS_LIST.splice(idx, 1);
         saveToStore(APP_STORAGE_KEYS.CHAMP_CONTACTS, CHAMP_CONTACTS_LIST);
+        updateDashboardStats();
         renderChampContactsTable();
     }
 }
