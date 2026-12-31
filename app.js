@@ -770,12 +770,79 @@ function updateMobileNav() {
 }
 
 function observeModalNavigation() {
-    const observer = new MutationObserver(updateMobileNav);
+    initModalAccessibility();
+    const observer = new MutationObserver(() => {
+        updateMobileNav();
+        updateModalAccessibility();
+    });
     document.querySelectorAll('.modal').forEach(modal => observer.observe(modal, {
         attributes: true,
         attributeFilter: ['style', 'class']
     }));
     updateMobileNav();
+}
+
+function initModalAccessibility() {
+    if (initModalAccessibility.ready) return;
+    initModalAccessibility.ready = true;
+    initModalAccessibility.openers = new WeakMap();
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('tabindex', '-1');
+    });
+    document.addEventListener('keydown', handleModalKeydown);
+}
+
+function getOpenModals() {
+    return [...document.querySelectorAll('.modal')]
+        .filter(modal => window.getComputedStyle(modal).display !== 'none');
+}
+
+function updateModalAccessibility() {
+    const openModals = getOpenModals();
+    openModals.forEach(modal => {
+        if (modal.dataset.accessibilityOpen) return;
+        modal.dataset.accessibilityOpen = 'true';
+        initModalAccessibility.openers.set(modal, document.activeElement);
+        const first = modal.querySelector('button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])');
+        window.setTimeout(() => (first || modal).focus(), 0);
+    });
+    document.querySelectorAll('.modal[data-accessibility-open]').forEach(modal => {
+        if (openModals.includes(modal)) return;
+        delete modal.dataset.accessibilityOpen;
+        const opener = initModalAccessibility.openers.get(modal);
+        if (opener?.isConnected && document.activeElement === document.body) opener.focus();
+    });
+}
+
+function handleModalKeydown(event) {
+    const openModals = getOpenModals();
+    if (!openModals.length) return;
+    const modal = openModals[openModals.length - 1];
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        const closeButton = modal.querySelector('.close-btn');
+        closeButton?.click();
+        return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter(element => element.offsetParent !== null);
+    if (!focusable.length) {
+        event.preventDefault();
+        modal.focus();
+        return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
 }
 
 function openCallSheetModalFromMenu() { openCallSheetModal(); }
