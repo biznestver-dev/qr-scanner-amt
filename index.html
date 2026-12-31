@@ -1032,17 +1032,6 @@
         </div>
 
         <div class="dashboard-tools">
-          <div class="quick-stats" aria-label="Быстрая сводка">
-            <button class="quick-stat" type="button" style="--stat-color: 0, 240, 255;" onclick="openDbModal()">
-              <strong id="quick-stat-equipment">—</strong><span>Единиц в базе</span>
-            </button>
-            <button class="quick-stat" type="button" style="--stat-color: 255, 42, 109;" onclick="quickSearchEquipmentBusy()">
-              <strong id="quick-stat-busy">—</strong><span>На площадках</span>
-            </button>
-            <button class="quick-stat" type="button" style="--stat-color: 16, 185, 129;" onclick="openContactsModalFromMenu()">
-              <strong id="quick-stat-contacts">—</strong><span>Контактов</span>
-            </button>
-          </div>
           <div class="global-search">
             <div class="global-search-shell">
               <span aria-hidden="true">⌕</span>
@@ -1219,6 +1208,18 @@
     <div id="section-mtb" class="app-section">
       <div class="back-menu-bar">
         <button class="back-menu-btn" onclick="switchAppSection('section-main-menu')">← Назад в меню</button>
+      </div>
+
+      <div class="quick-stats" aria-label="Сводка МТБ" style="margin-bottom: 20px;">
+        <button class="quick-stat" type="button" style="--stat-color: 0, 240, 255;" onclick="openDbModal()">
+          <strong id="quick-stat-equipment">—</strong><span>Единиц в базе</span>
+        </button>
+        <button class="quick-stat" type="button" style="--stat-color: 255, 42, 109;" onclick="quickSearchEquipmentBusy()">
+          <strong id="quick-stat-busy">—</strong><span>На площадках</span>
+        </button>
+        <button class="quick-stat" type="button" style="--stat-color: 16, 185, 129;" onclick="openContactsModalFromMenu()">
+          <strong id="quick-stat-contacts">—</strong><span>Контактов</span>
+        </button>
       </div>
 
       <div id="reader"></div>
@@ -2116,6 +2117,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=33" defer></script>
+  <script src="app.js?v=34" defer></script>
 </body>
 </html>
