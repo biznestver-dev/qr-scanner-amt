@@ -1947,6 +1947,7 @@ function renderHistoryTable() {
                 <td>${escapeHtml(itemsList)} (${act.items ? act.items.length : 1} шт.)</td>
                 <td>
                     <div style="display:flex;gap:6px;">
+                        <button class="select-btn" onclick="repeatActFromHistory(${escapeHtml(JSON.stringify(act.num))})" title="Повторить выдачу">↻</button>
                         <button class="select-btn" onclick="editActFromHistory(${escapeHtml(JSON.stringify(act.num))})" title="Редактировать">✏️</button>
                         <button class="select-btn" onclick="reprintAct(${escapeHtml(JSON.stringify(act.num))})" title="Печать">🖨️</button>
                         <button class="delete-btn" onclick="deleteActFromHistory(${escapeHtml(JSON.stringify(act.num))})" title="Удалить">🗑️</button>
@@ -1955,7 +1956,39 @@ function renderHistoryTable() {
             `;
             tbody.appendChild(tr);
         }
+
     });
+}
+
+function repeatActFromHistory(actNum) {
+    const act = getActsHistory().find(item => item.num === actNum);
+    if (!act) {
+        showToast('Акт не найден');
+        return;
+    }
+    if (currentActItems.length && !confirm('Заменить текущий незавершённый акт данными из архива?')) return;
+    closeHistoryModal();
+    switchAppSection('section-mtb');
+    onRoleChange(act.role || 'Участник');
+    const setValue = (id, value) => {
+        const element = document.getElementById(id);
+        if (element && value !== undefined) element.value = value;
+    };
+    setValue('competence-select', act.comp || '');
+    setValue('act-location-input', act.location && act.location !== 'Не указана' ? act.location : '');
+    setValue('manager-select', act.manager || '');
+    setValue('recipient-role-select', act.role || 'Участник');
+    setValue('participant-name', act.participant && act.participant !== '—' ? act.participant : '');
+    setValue('contact-input', act.contact && act.contact !== '—' ? act.contact : '');
+    setValue('comment-input', act.comment && act.comment !== '—' ? act.comment : '');
+    setDefaultReturnDate();
+    currentActItems = Array.isArray(act.items)
+        ? act.items.map(item => ({ inv: item.inv, name: item.name }))
+        : [];
+    renderSelectedItems();
+    updateActReadiness();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Акт № ${act.num} подготовлен повторно`);
 }
 
 function deleteActFromHistory(actNum) {
