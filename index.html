@@ -60,28 +60,68 @@
       background-attachment: fixed;
     }
 
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(0, 240, 255, 0.14), transparent 24%),
+        radial-gradient(circle at 82% 28%, rgba(112, 0, 255, 0.2), transparent 28%),
+        radial-gradient(circle at 56% 88%, rgba(255, 0, 67, 0.14), transparent 30%);
+      filter: blur(30px);
+      animation: ambient-drift 16s ease-in-out infinite alternate;
+    }
+
+    button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
     .container {
+      overflow: hidden;
+      isolation: isolate;
       width: 100%;
       max-width: 940px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--glass-border);
-      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgba(20, 28, 50, 0.88), rgba(8, 11, 20, 0.82)),
+        var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
       padding: 40px;
-      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 100px rgba(112, 0, 255, 0.15);
+      box-shadow:
+        0 30px 80px -18px rgba(0, 0, 0, 0.9),
+        0 0 90px rgba(112, 0, 255, 0.17),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
       position: relative;
+      animation: surface-arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
     .container::before {
       content: '';
       position: absolute;
-      top: -2px;
-      left: 15%;
-      right: 15%;
-      height: 2px;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 3px;
       background: var(--accent-gradient);
       border-radius: 2px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+      animation: accent-breathe 4s ease-in-out infinite;
+    }
+
+    .container::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, black, transparent 55%);
     }
 
     .app-header {
@@ -109,9 +149,17 @@
     }
     .cloud-sync-status button:disabled { opacity: 0.55; cursor: wait; }
 
-    .app-title { display: flex; align-items: center; gap: 18px; }
-    .app-logo { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .app-logo svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.4)); }
+    .app-title { display: flex; align-items: center; gap: 18px; min-width: 0; }
+    .app-logo {
+      width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1px solid rgba(0, 240, 255, 0.24); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.1), rgba(112, 0, 255, 0.15));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .app-logo svg {
+      width: 70%; height: 70%; display: block; filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.42));
+      animation: logo-float 4s ease-in-out infinite;
+    }
 
     .app-title-text h2 {
       font-size: 24px; font-weight: 800; letter-spacing: -0.02em;
@@ -124,42 +172,116 @@
       letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px;
     }
 
-    .main-menu-view { display: flex; flex-direction: column; gap: 32px; }
-    .menu-hero { text-align: center; padding: 10px 0; }
-    .menu-hero h3 {
-      font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;
-      background: linear-gradient(135deg, #fff 0%, var(--am-cyan) 100%);
-      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .main-menu-view { display: flex; flex-direction: column; gap: 28px; }
+    .menu-hero { position: relative; text-align: center; padding: 14px 0 18px; }
+    .menu-hero::after {
+      content: '';
+      display: block;
+      width: 84px;
+      height: 3px;
+      margin: 18px auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--am-cyan), #9d5cff, transparent);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
     }
-    .menu-hero p { font-size: 14px; color: var(--text-secondary); }
+    .menu-hero h3 {
+      font-size: clamp(22px, 3vw, 29px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; margin-bottom: 8px;
+      background: linear-gradient(105deg, #fff 10%, #b9fbff 48%, #d1b5ff 76%, #fff 100%);
+      background-size: 220% auto;
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: title-shimmer 7s linear infinite;
+    }
+    .menu-hero p { max-width: 610px; margin: 0 auto; font-size: 14px; color: #aab6ca; line-height: 1.65; }
 
-    .neon-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .neon-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     @media (max-width: 768px) { .neon-cards-grid { grid-template-columns: 1fr; } }
 
     .neon-card {
-      background: linear-gradient(145deg, rgba(20, 28, 50, 0.8) 0%, rgba(9, 12, 21, 0.95) 100%);
-      border-radius: 22px; padding: 30px 24px; text-align: center; cursor: pointer;
-      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 18px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      --card-color: 0, 240, 255;
+      width: 100%;
+      min-height: 148px;
+      padding: 24px;
+      appearance: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 6px 18px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(var(--card-color), 0.13), transparent 48%),
+        linear-gradient(145deg, rgba(24, 33, 56, 0.9), rgba(8, 11, 20, 0.94));
+      border: 1px solid rgba(var(--card-color), 0.28);
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.32s ease, box-shadow 0.32s ease, background 0.32s ease;
+      animation: card-arrive 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    .neon-card.card-mtb { border-color: rgba(0, 240, 255, 0.4); }
-    .neon-card.card-mtb:hover { border-color: var(--am-cyan); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), 0 0 35px rgba(0, 240, 255, 0.35); transform: translateY(-6px); }
-    .neon-card.card-champ { border-color: rgba(255, 170, 0, 0.4); }
-    .neon-card.card-champ:hover { border-color: var(--am-orange); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), 0 0 35px rgba(255, 170, 0, 0.35); transform: translateY(-6px); }
-    .neon-card.card-callsheet { border-color: rgba(112, 0, 255, 0.5); }
-    .neon-card.card-callsheet:hover { border-color: #7000ff; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), 0 0 35px rgba(112, 0, 255, 0.4); transform: translateY(-6px); }
-    .neon-card.card-contacts { border-color: rgba(255, 0, 67, 0.4); }
-    .neon-card.card-contacts:hover { border-color: var(--am-magenta); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), 0 0 35px rgba(255, 0, 67, 0.35); transform: translateY(-6px); }
+    .neon-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.11) 46%, transparent 64%);
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .neon-card::after {
+      content: '›';
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      font-size: 25px;
+      color: rgba(var(--card-color), 0.7);
+      transform: translate(-5px, -50%);
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .neon-card:nth-child(2) { animation-delay: 80ms; }
+    .neon-card:nth-child(3) { animation-delay: 160ms; }
+    .neon-card:nth-child(4) { animation-delay: 240ms; }
+    .neon-card.card-champ { --card-color: 255, 170, 0; }
+    .neon-card.card-callsheet { --card-color: 142, 89, 255; }
+    .neon-card.card-contacts { --card-color: 255, 0, 67; }
+    .neon-card:hover {
+      transform: translateY(-5px) scale(1.012);
+      border-color: rgba(var(--card-color), 0.65);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 30px rgba(var(--card-color), 0.2);
+    }
+    .neon-card:hover::before { transform: translateX(120%); }
+    .neon-card:hover::after { opacity: 1; transform: translate(0, -50%); }
+    .neon-card:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--am-cyan);
+      outline-offset: 4px;
+    }
+    .neon-card:active { transform: translateY(-1px) scale(0.99); }
 
     .neon-card-icon {
-      width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.3s ease;
+      grid-column: 1; grid-row: 1 / span 2;
+      width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, rgba(var(--card-color), 0.12), rgba(255, 255, 255, 0.025));
+      border: 1px solid rgba(var(--card-color), 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0,0,0,0.25);
+      transition: transform 0.32s ease, box-shadow 0.32s ease;
     }
-    .neon-card:hover .neon-card-icon { transform: scale(1.1); }
-    .neon-card-title { font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; }
-    .neon-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+    .neon-card-icon svg { width: 30px; height: 30px; }
+    .neon-card:hover .neon-card-icon {
+      transform: translateY(-3px) rotate(-4deg) scale(1.04);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 28px rgba(var(--card-color), 0.18);
+    }
+    .neon-card-title {
+      grid-column: 2; grid-row: 1; align-self: end;
+      padding-right: 20px; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; color: #fff; line-height: 1.35;
+    }
+    .neon-card-desc {
+      grid-column: 2; grid-row: 2; align-self: start;
+      padding-right: 18px; font-size: 12px; color: #a9b6ca; line-height: 1.55;
+    }
 
     .back-menu-bar { margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
     .back-menu-btn {
@@ -170,7 +292,38 @@
     .back-menu-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--am-cyan); color: var(--am-cyan); }
 
     .app-section { display: none; }
-    .app-section.active-section { display: block; }
+    .app-section.active-section {
+      display: block;
+      animation: section-arrive 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes ambient-drift {
+      from { transform: translate3d(-3%, -2%, 0) scale(0.96); }
+      to { transform: translate3d(4%, 3%, 0) scale(1.08); }
+    }
+    @keyframes surface-arrive {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes section-arrive {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes accent-breathe {
+      0%, 100% { opacity: 0.65; transform: scaleX(0.88); }
+      50% { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes logo-float {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-3px) rotate(3deg); }
+    }
+    @keyframes title-shimmer {
+      to { background-position: -220% center; }
+    }
 
     #reader {
       width: 100%; max-width: 480px; margin: 0 auto 32px auto; border-radius: 20px; overflow: hidden;
@@ -333,6 +486,18 @@
       .container { padding: 16px 12px !important; border-radius: 16px !important; }
       .app-header { margin-bottom: 20px !important; padding-bottom: 14px !important; }
       .cloud-sync-status { margin: -8px 0 16px; align-items: flex-start; }
+      .main-menu-view { gap: 20px; }
+      .menu-hero { text-align: left; padding: 4px 4px 12px; }
+      .menu-hero::after { margin: 14px 0 0; }
+      .menu-hero p { margin: 0; font-size: 13px; }
+      .neon-card { min-height: 112px; padding: 16px; grid-template-columns: 54px minmax(0, 1fr); gap: 4px 14px; border-radius: 18px; }
+      .neon-card-icon { width: 54px; height: 54px; border-radius: 15px; }
+      .neon-card-icon svg { width: 27px; height: 27px; }
+      .neon-card-title { font-size: 13px; padding-right: 12px; }
+      .neon-card-desc { font-size: 11px; padding-right: 8px; }
+      .neon-card::after { display: none; }
+      .neon-card:hover { transform: none; }
+      .config-actions > button { flex: 1 1 100%; }
 
       .modal { padding: 0; align-items: stretch; overflow-x: hidden; }
       .modal-content { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 14px 12px; overflow-x: hidden; }
@@ -406,6 +571,15 @@
       .inv-input-group, .phone-input-group { flex-wrap: wrap; }
       .inv-input-group > input, .phone-input-group > input { min-width: 0; flex: 1 1 150px; }
       .phone-country-select { width: 105px !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* ПРАВИЛА ПЕЧАТИ */
@@ -534,21 +708,21 @@
         </div>
 
         <div class="neon-cards-grid">
-          <div class="neon-card card-mtb" onclick="switchAppSection('section-mtb')">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-mtb" onclick="switchAppSection('section-mtb')">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                 <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                 <line x1="12" y1="22.08" x2="12" y2="12"></line>
                 <polyline points="9 11 12 14 17 9" stroke="#10b981" stroke-width="2.5"></polyline>
               </svg>
-            </div>
-            <div class="neon-card-title">База МТБ</div>
-            <div class="neon-card-desc">Сканирование QR, выдача оборудования, реестр актов и справочник склада</div>
-          </div>
+            </span>
+            <span class="neon-card-title">База МТБ</span>
+            <span class="neon-card-desc">Сканирование QR, выдача оборудования, реестр актов и справочник склада</span>
+          </button>
 
-          <div class="neon-card card-champ" onclick="switchAppSection('section-main-champ')">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-champ" onclick="switchAppSection('section-main-champ')">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ffaa00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -557,13 +731,13 @@
                 <path d="M14 14.66V17"></path>
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
               </svg>
-            </div>
-            <div class="neon-card-title">Основной чемпионат</div>
-            <div class="neon-card-desc">Управление площадками, локациями и координация соревновательных дней</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Основной чемпионат</span>
+            <span class="neon-card-desc">Управление площадками, локациями и координация соревновательных дней</span>
+          </button>
 
-          <div class="neon-card card-callsheet" onclick="openCallSheetModalFromMenu()">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-callsheet" onclick="openCallSheetModalFromMenu()">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#7000ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#00f0ff"></path>
                 <polyline points="14 2 14 8 20 8" stroke="#00f0ff"></polyline>
@@ -572,23 +746,23 @@
                 <polyline points="10 9 9 9 8 9" stroke="#fff"></polyline>
                 <path d="M11 11.5l3-3L17 11.5" stroke="#ff0043" stroke-width="2"></path>
               </svg>
-            </div>
-            <div class="neon-card-title">Вызывной лист</div>
-            <div class="neon-card-desc">Конструктор смен, онлайн-погода, тайминг, персонал и импорт из МТБ</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Вызывной лист</span>
+            <span class="neon-card-desc">Конструктор смен, онлайн-погода, тайминг, персонал и импорт из МТБ</span>
+          </button>
 
-          <div class="neon-card card-contacts" onclick="openContactsModalFromMenu()">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-contacts" onclick="openContactsModalFromMenu()">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ff0043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="#00f0ff"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="#00f0ff"></path>
               </svg>
-            </div>
-            <div class="neon-card-title">Контакты</div>
-            <div class="neon-card-desc">Дирекция, сотрудники, телефоны, мессенджеры Telegram и MAX</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Контакты</span>
+            <span class="neon-card-desc">Дирекция, сотрудники, телефоны, мессенджеры Telegram и MAX</span>
+          </button>
         </div>
         <div class="config-actions" style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px;">
           <button class="add-row-btn" onclick="exportAppConfiguration()">📤 Экспорт конфигурации</button>
@@ -611,19 +785,19 @@
         </div>
 
         <div class="neon-cards-grid">
-          <div class="neon-card card-mtb" onclick="openVenuesModal()">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-mtb" onclick="openVenuesModal()">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
               </svg>
-            </div>
-            <div class="neon-card-title">Площадки</div>
-            <div class="neon-card-desc">Единый справочник локаций, павильонов и ответственных лиц</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Площадки</span>
+            <span class="neon-card-desc">Единый справочник локаций, павильонов и ответственных лиц</span>
+          </button>
 
-          <div class="neon-card card-callsheet" onclick="openScheduleModal()">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-callsheet" onclick="openScheduleModal()">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#7000ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="#00f0ff"></rect>
                 <line x1="16" y1="2" x2="16" y2="6" stroke="#00f0ff"></line>
@@ -631,20 +805,20 @@
                 <line x1="3" y1="10" x2="21" y2="10" stroke="#00f0ff"></line>
                 <polyline points="9 15 11 17 15 13" stroke="#ff0043" stroke-width="2.5"></polyline>
               </svg>
-            </div>
-            <div class="neon-card-title">Расписание защит</div>
-            <div class="neon-card-desc">Точное время выступлений участников, регламенты и координация</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Расписание защит</span>
+            <span class="neon-card-desc">Точное время выступлений участников, регламенты и координация</span>
+          </button>
 
-          <div class="neon-card card-contacts" onclick="openChampContactsModal()">
-            <div class="neon-card-icon">
+          <button type="button" class="neon-card card-contacts" onclick="openChampContactsModal()">
+            <span class="neon-card-icon">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ff0043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
               </svg>
-            </div>
-            <div class="neon-card-title">Менеджеры компетенций</div>
-            <div class="neon-card-desc">Быстрый доступ к ответственным менеджерам, техслужбам и логистике</div>
-          </div>
+            </span>
+            <span class="neon-card-title">Менеджеры компетенций</span>
+            <span class="neon-card-desc">Быстрый доступ к ответственным менеджерам, техслужбам и логистике</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1433,6 +1607,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>
