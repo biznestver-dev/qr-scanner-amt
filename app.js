@@ -2463,6 +2463,18 @@ function deleteVenue(idx) {
     }
 }
 
+function deleteAllVenues() {
+    if (VENUES_LIST.length === 0) {
+        showToast('Список площадок уже пуст');
+        return;
+    }
+    if (!confirm(`Удалить все площадки (${VENUES_LIST.length})?`)) return;
+    VENUES_LIST = [];
+    saveToStore(APP_STORAGE_KEYS.VENUES, VENUES_LIST);
+    renderVenuesTable();
+    showToast('Все площадки удалены');
+}
+
 function openScheduleModal() { renderScheduleTable(); document.getElementById('scheduleModal').style.display = 'flex'; }
 function closeScheduleModal() { document.getElementById('scheduleModal').style.display = 'none'; }
 
