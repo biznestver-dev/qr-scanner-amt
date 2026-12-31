@@ -1,8 +1,8 @@
-const CACHE_NAME = 'qr-scanner-am-v24';
+const CACHE_NAME = 'qr-scanner-am-v25';
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js?v=24',
+  './app.js?v=25',
   './assets/artmasters-logo.png',
   './equipment.js',
   './assets/icons/equipment.png',
@@ -26,7 +26,10 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache =>
     Promise.allSettled(APP_SHELL.map(url => cache.add(url)))
   ));
-  self.skipWaiting();
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {

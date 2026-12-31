@@ -466,8 +466,35 @@ function withGoogleToken(payload) {
 
 function registerServiceWorker() {
     if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
-        navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA не зарегистрирована:', error));
+        navigator.serviceWorker.register('./sw.js').then(registration => {
+            registration.addEventListener('updatefound', () => {
+                const worker = registration.installing;
+                if (!worker) return;
+                worker.addEventListener('statechange', () => {
+                    if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                        showAppUpdatePrompt(worker);
+                    }
+                });
+            });
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                showAppUpdatePrompt(registration.waiting);
+            }
+        }).catch(error => console.warn('PWA не зарегистрирована:', error));
     }
+}
+
+function showAppUpdatePrompt(worker) {
+    const banner = document.getElementById('app-update-banner');
+    const button = document.getElementById('app-update-button');
+    if (!banner || !button) return;
+    banner.classList.add('visible');
+    button.onclick = () => {
+        button.disabled = true;
+        button.textContent = 'Обновляем…';
+        if (worker?.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
+        else window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
 }
 
 function startEquipmentPolling() {
