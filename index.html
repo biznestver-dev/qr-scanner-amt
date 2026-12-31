@@ -687,6 +687,9 @@
     .cs-section-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 12px; }
     .cs-section-controls button { min-height: 40px; }
     .cs-action-buttons { display: flex; gap: 12px; margin-bottom: 20px; }
+    .cs-draft-status { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
+    .cs-draft-status[data-state="saving"] { color: var(--am-orange); }
+    .cs-draft-status[data-state="saved"] { color: var(--status-free); }
     .weather-widget-box { background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
     .cs-logistics-warning { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(255, 170, 0, 0.5); border-radius: 10px; background: rgba(255, 170, 0, 0.1); color: #ffcc66; font-size: 12px; }
     #mobile-call-sheet-view { max-width: 680px; margin: 0 auto; padding: 18px; color: #eef2ff; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -1529,6 +1532,8 @@
           <h3>Конструктор вызывного листа</h3>
         </div>
         <div class="modal-actions">
+          <span id="cs-draft-status" class="cs-draft-status" role="status" aria-live="polite">Черновик</span>
+          <button class="add-row-btn" onclick="clearCallSheetDraft()">Очистить черновик</button>
           <button class="export-btn" onclick="openCallSheetHistoryModal()">📜 Архив</button>
           <button class="close-btn" onclick="closeCallSheetModal()">&times;</button>
         </div>
@@ -2000,6 +2005,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=21" defer></script>
 </body>
 </html>

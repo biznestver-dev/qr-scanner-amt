@@ -12,6 +12,7 @@ const APP_STORAGE_KEYS = {
     LAST_CLOUD_SYNC: 'artmasters_last_cloud_sync',
     ACTS_HISTORY: 'artmasters_acts_history',
     CS_HISTORY: 'artmasters_callsheet_history',
+    CS_DRAFT: 'artmasters_callsheet_draft',
     CS_TEMPLATES: 'artmasters_cs_templates',
     SCAN_HISTORY: 'artmasters_scan_history'
 };
@@ -2297,6 +2298,7 @@ function deleteChampContact(idx) {
 function openCallSheetModal() {
     const now = new Date();
     document.getElementById('cs-date').value = now.toISOString().slice(0, 10);
+    restoreCallSheetDraft();
     initTechDirSelect();
     initStageMgrSelect();
     renderCsTemplatesDropdown();
@@ -2310,7 +2312,98 @@ function openCallSheetModal() {
     fetchOnlineWeatherAndSun();
 }
 
-function closeCallSheetModal() { document.getElementById('callSheetModal').style.display = 'none'; }
+function closeCallSheetModal() {
+    saveCallSheetDraft();
+    document.getElementById('callSheetModal').style.display = 'none';
+}
+
+function setCallSheetDraftStatus(text, state) {
+    const status = document.getElementById('cs-draft-status');
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.state = state || '';
+}
+
+function saveCallSheetDraft() {
+    if (document.getElementById('callSheetModal')?.style.display !== 'flex') return;
+    try {
+        saveToStore(APP_STORAGE_KEYS.CS_DRAFT, { ...collectCsData(), savedAt: Date.now() });
+        setCallSheetDraftStatus('Черновик сохранён', 'saved');
+    } catch (error) {
+        console.warn('Не удалось сохранить черновик вызывного', error);
+        setCallSheetDraftStatus('Ошибка сохранения', 'saving');
+    }
+}
+
+function queueCallSheetDraftSave() {
+    clearTimeout(queueCallSheetDraftSave.timer);
+    setCallSheetDraftStatus('Сохраняем…', 'saving');
+    queueCallSheetDraftSave.timer = setTimeout(saveCallSheetDraft, 500);
+}
+
+function initCallSheetDraftAutosave() {
+    const modal = document.getElementById('callSheetModal');
+    if (!modal || modal.dataset.draftReady) return;
+    modal.dataset.draftReady = 'true';
+    modal.addEventListener('input', queueCallSheetDraftSave);
+    modal.addEventListener('change', queueCallSheetDraftSave);
+}
+
+function restoreCallSheetDraft() {
+    initCallSheetDraftAutosave();
+    const draft = loadFromStore(APP_STORAGE_KEYS.CS_DRAFT, null);
+    if (!draft || typeof draft !== 'object') {
+        setCallSheetDraftStatus('Новый черновик');
+        return false;
+    }
+
+    function restoreCallSheetFromArchive(cs) {
+        document.getElementById('cs-project-name').value = cs.projectName || '';
+        if (cs.date) {
+            const parts = cs.date.split('.');
+            if (parts.length === 3) document.getElementById('cs-date').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+        document.getElementById('cs-shift-num').value = cs.shiftNum || '';
+        document.getElementById('cs-start-time').value = cs.startTime || '';
+        document.getElementById('cs-end-time').value = cs.endTime || '';
+        document.getElementById('cs-city').value = cs.city || 'Москва';
+        document.getElementById('cs-location').value = cs.location || '';
+        document.getElementById('cs-address').value = cs.address || '';
+        document.getElementById('cs-logistics-minutes').value = cs.logisticsMinutes || 0;
+        document.getElementById('cs-comp-mgr-name').value = cs.compMgrName || '';
+        document.getElementById('cs-comp-mgr-phone').value = cs.compMgrPhone || '';
+        document.getElementById('cs-venue-tech-dir-name').value = cs.venueTechDirName || '';
+        document.getElementById('cs-venue-tech-dir-phone').value = cs.venueTechDirPhone || '';
+        document.getElementById('cs-venue-mgr-name').value = cs.venueMgrName || '';
+        document.getElementById('cs-venue-mgr-phone').value = cs.venueMgrPhone || '';
+        document.getElementById('cs-notes').value = cs.notes || '';
+        callSheetData.techDirRoleTitle = cs.techDirRoleTitle || callSheetData.techDirRoleTitle;
+        callSheetData.techDirStr = cs.techDirStr || callSheetData.techDirStr;
+        callSheetData.stageMgrRoleTitle = cs.stageMgrRoleTitle || callSheetData.stageMgrRoleTitle;
+        callSheetData.stageMgrStr = cs.stageMgrStr || callSheetData.stageMgrStr;
+        callSheetData.extraInfo = Array.isArray(cs.extraInfo) ? [...cs.extraInfo] : [];
+        callSheetData.milestones = Array.isArray(cs.milestones) ? [...cs.milestones] : [];
+        callSheetData.crew = Array.isArray(cs.crew) ? [...cs.crew] : [];
+        callSheetData.equipment = Array.isArray(cs.equipment) ? [...cs.equipment] : [];
+        callSheetData.transport = Array.isArray(cs.transport) ? [...cs.transport] : [];
+        renderCsExtraInfo();
+        renderCsMilestones();
+        renderCsCrew();
+        renderCsEquipment();
+        renderCsTransport();
+    }
+    restoreCallSheetFromArchive(draft);
+    const restoredAt = draft.savedAt ? new Date(draft.savedAt) : null;
+    setCallSheetDraftStatus(restoredAt ? `Восстановлен ${restoredAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : 'Черновик восстановлен', 'saved');
+    return true;
+}
+
+function clearCallSheetDraft() {
+    if (!confirm('Очистить сохранённый черновик вызывного листа?')) return;
+    localStorage.removeItem(APP_STORAGE_KEYS.CS_DRAFT);
+    setCallSheetDraftStatus('Черновик очищен');
+    showToast('Черновик удалён');
+}
 
 function syncCallSheetToGoogle(callSheet) {
     if (!navigator.onLine) return;
