@@ -933,13 +933,19 @@
       .mobile-nav button:nth-child(3) .mobile-icon img { animation-delay: .24s; }
       .mobile-nav button:nth-child(4) .mobile-icon img { animation-delay: .36s; }
       .mobile-nav button.active { color: var(--am-cyan); background: rgba(0,240,255,.09); box-shadow: inset 0 0 0 1px rgba(0,240,255,.13); }
-      .app-header { margin-bottom: 20px !important; padding-bottom: 14px !important; }
-      .app-title { gap: 10px; }
-      .app-logo { width: min(170px, 48vw); height: 64px; padding: 0; }
-      .app-title-text h2 { font-size: 17px; }
+      .app-header { margin-bottom: 18px !important; padding-bottom: 12px !important; flex-wrap: wrap; row-gap: 11px; }
+      .app-title { gap: 8px; width: 100%; min-width: 0; }
+      .app-logo { width: 142px; height: 54px; padding: 0; }
+      .app-title-text { min-width: 0; }
+      .app-title-text h2 { font-size: 16px; white-space: nowrap; }
       .access-role-label { display: none; }
-      .cloud-sync-status { width: min(320px, calc(100vw - 28px)); right: -2px; }
-      .app-title { flex-wrap: nowrap; }
+      .network-status-wrap {
+        width: 100%; flex-direction: row; align-items: center; justify-content: flex-end; gap: 9px;
+        position: relative; flex-shrink: 1;
+      }
+      .network-status-badge { padding: 6px 10px !important; font-size: 9px !important; }
+      .sync-toggle { font-size: 8px; }
+      .cloud-sync-status { top: calc(100% + 7px); right: 0; width: min(320px, 100%); }
       .main-menu-view { gap: 20px; }
       .menu-hero { text-align: left; padding: 4px 4px 12px; }
       .menu-hero::after { margin: 14px 0 0; }
@@ -2277,6 +2283,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=44" defer></script>
+  <script src="app.js?v=45" defer></script>
 </body>
 </html>
