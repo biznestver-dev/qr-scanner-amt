@@ -2371,6 +2371,10 @@ function renderVenuesTable() {
                 || (aRange?.start || 9999) - (bRange?.start || 9999);
         });
         const nextEvent = scheduleMatches[0];
+        const lastEvent = scheduleMatches[scheduleMatches.length - 1];
+        const scheduleRange = scheduleMatches.length
+            ? `${formatVenueScheduleDate(scheduleMatches[0].time)} — ${formatVenueScheduleDate(lastEvent.time)}`
+            : 'Нет дат';
         const statusText = v.status || 'Активна';
         const inactiveStatus = /закры|неактив|архив|выход/i.test(statusText);
         const card = document.createElement('div');
@@ -2391,9 +2395,9 @@ function renderVenuesTable() {
             </div>
             <div class="venue-metrics">
               <div class="venue-metric"><strong>${scheduleMatches.length}</strong><span>Событий в расписании</span></div>
-              <div class="venue-metric"><strong>${nextEvent ? String(nextEvent.time || '').split(' ')[0] : '—'}</strong><span>Ближайший день</span></div>
+              <div class="venue-metric"><strong style="font-size:11px">${escapeHtml(scheduleRange)}</strong><span>Период защит</span></div>
             </div>
-            ${nextEvent ? `<div class="venue-next"><strong>${escapeHtml(nextEvent.time || '')}</strong><br>${escapeHtml(nextEvent.comp || 'Защита')} · ${escapeHtml(nextEvent.participant || '')}</div>` : `<div class="venue-next">Событий в расписании для этой площадки пока нет</div>`}
+            ${scheduleMatches.length ? `<div class="venue-schedule">${scheduleMatches.map(event => renderVenueScheduleItem(event)).join('')}</div>` : `<div class="venue-next">Событий в расписании для этой площадки пока нет</div>`}
             ${v.notes ? `<div class="venue-notes">📝 ${escapeHtml(v.notes)}</div>` : ''}
             <div class="contact-quick-actions">
                 <a class="contact-copy-btn" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener">🧭 Маршрут</a>
@@ -2403,6 +2407,36 @@ function renderVenuesTable() {
         `;
         container.appendChild(card);
     });
+}
+
+function formatVenueScheduleDate(value) {
+    const match = String(value || '').match(/^(\d{1,2})\s+([а-яё]+)/i);
+    return match ? `${match[1]} ${match[2]}` : String(value || '').split('(')[0].trim() || '—';
+}
+
+function findChampManagerForCompetence(competence) {
+    const normalize = value => String(value || '')
+        .toLocaleLowerCase('ru')
+        .replace(/ё/g, 'е')
+        .replace(/[^a-zа-я0-9]+/gi, '');
+    const normalized = normalize(competence);
+    if (!normalized) return null;
+    return CHAMP_CONTACTS_LIST.find(contact => {
+        const task = normalize(contact.task);
+        return task.includes(normalized);
+    }) || null;
+}
+
+function renderVenueScheduleItem(event) {
+    const manager = findChampManagerForCompetence(event.comp);
+    const managerHtml = manager
+        ? `<span>${escapeHtml(manager.name)}</span><a href="tel:${escapeHtml(manager.phone)}">${escapeHtml(formatPhoneNumberStr(manager.phone))}</a>`
+        : '<span>Менеджер не назначен</span>';
+    return `<div class="venue-schedule-item">
+      <div class="venue-schedule-time">${escapeHtml(event.time || '')}</div>
+      <div><strong>${escapeHtml(event.comp || 'Компетенция')}</strong></div>
+      <div class="venue-schedule-manager">${managerHtml}</div>
+    </div>`;
 }
 
 async function copyDirectoryValue(value, label) {
