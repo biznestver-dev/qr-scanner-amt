@@ -1969,6 +1969,7 @@ function deleteActFromHistory(actNum) {
 async function generateAndPrintAct() {
     const data = collectActData();
     if (!data) return;
+    if (!confirmBusyEquipmentIssue(data)) return;
 
     try {
         data.num = await reserveNextActNumber();
@@ -3420,6 +3421,7 @@ function exportCallSheetToCSV() {
 async function downloadActWord() {
     const actData = collectActData();
     if (!actData) return;
+    if (!confirmBusyEquipmentIssue(actData)) return;
     try {
         actData.num = await reserveNextActNumber();
     } catch (e) {
@@ -3427,7 +3429,7 @@ async function downloadActWord() {
         console.error('Ошибка резервирования номера накладной:', e);
         return;
     }
-    
+
     preparePrintArea(actData);
     const printAreaEl = document.getElementById('act-print-area');
     if (!printAreaEl) {
@@ -3452,6 +3454,19 @@ async function downloadActWord() {
     link.click(); 
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+
+function confirmBusyEquipmentIssue(act) {
+    const busyItems = (act.items || []).map(item => {
+        const equipment = window.EQUIPMENT_DB?.[String(item.inv).trim().toUpperCase()];
+        if (!equipment) return null;
+        const status = String(equipment.status || 'В офисе').trim();
+        const isFree = /свобод|офис/i.test(status);
+        return isFree ? null : { inv: equipment.inv, name: equipment.name || item.name, status };
+    }).filter(Boolean);
+    if (!busyItems.length) return true;
+    const details = busyItems.map(item => `• ${item.inv} — ${item.name}\n  ${item.status}`).join('\n');
+    return confirm(`Внимание: оборудование уже числится на площадке:\n\n${details}\n\nВы действительно хотите оформить повторную выдачу?`);
 }
 
 
