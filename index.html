@@ -692,9 +692,15 @@
       justify-content: center; align-items: center; padding: 20px;
     }
     .modal-content {
-      background: #090c15; border: 1px solid var(--glass-border); width: 100%; max-width: 1080px; max-height: 88vh;
-      border-radius: 28px; padding: 32px; display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9);
+      background:
+        radial-gradient(circle at 12% 0, rgba(0,240,255,.08), transparent 28%),
+        radial-gradient(circle at 92% 100%, rgba(112,0,255,.11), transparent 34%),
+        linear-gradient(145deg, rgba(20,28,50,.96), rgba(8,11,20,.98));
+      border: 1px solid rgba(255,255,255,.13); width: 100%; max-width: 1080px; max-height: 88vh;
+      border-radius: 28px; padding: 32px; display: flex; flex-direction: column; box-shadow: 0 30px 70px rgba(0,0,0,.92), 0 0 80px rgba(112,0,255,.09);
+      position: relative; overflow: hidden;
     }
+    .modal-content::before { content: ''; position: absolute; inset: 0 12% auto; height: 2px; background: var(--accent-gradient); box-shadow: 0 0 20px rgba(0,240,255,.25); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .modal-header h3 { font-size: 20px; font-weight: 800; color: var(--text-primary); text-transform: uppercase; }
     .modal-actions { display: flex; align-items: center; gap: 12px; }
@@ -711,20 +717,29 @@
     @media (max-width: 768px) { .contacts-grid, .venues-grid, .schedule-grid, .champ-contacts-grid { grid-template-columns: 1fr; } }
 
     .contact-card, .venue-card, .schedule-card, .champ-contact-card {
-      background: rgba(9, 12, 21, 0.6); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px;
-      display: flex; flex-direction: column; gap: 8px; transition: all 0.2s; position: relative;
+      --card-color: 0,240,255;
+      background:
+        radial-gradient(circle at 100% 0, rgba(var(--card-color),.1), transparent 42%),
+        linear-gradient(145deg, rgba(25,34,60,.88), rgba(8,11,20,.94));
+      border: 1px solid rgba(var(--card-color),.18); border-radius: 18px; padding: 20px;
+      display: flex; flex-direction: column; gap: 8px; transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s, box-shadow .28s; position: relative;
+      box-shadow: 0 12px 28px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.055);
+      animation: card-arrive .55s cubic-bezier(.2,.8,.2,1) both;
     }
     .contact-card:hover, .venue-card:hover, .schedule-card:hover, .champ-contact-card:hover {
-      border-color: rgba(0, 240, 255, 0.3); background: rgba(25, 34, 60, 0.5);
+      transform: translateY(-3px); border-color: rgba(var(--card-color),.5); box-shadow: 0 18px 36px rgba(0,0,0,.36), 0 0 24px rgba(var(--card-color),.1);
     }
+    .contacts-grid > :nth-child(2n), .champ-contacts-grid > :nth-child(2n) { animation-delay: 55ms; }
+    .contacts-grid > :nth-child(3n), .champ-contacts-grid > :nth-child(3n) { animation-delay: 110ms; }
+    .champ-contact-card { --card-color: 142,89,255; }
 
-    .contact-name { font-size: 15px; font-weight: 800; color: #fff; }
-    .contact-role { font-size: 12px; color: var(--am-cyan); font-weight: 600; }
+    .contact-name { padding-right: 72px; font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+    .contact-role { font-size: 11px; color: var(--am-cyan); font-weight: 700; line-height: 1.4; }
     .contact-info { font-size: 13px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
     .contact-info a { color: var(--text-primary); text-decoration: none; font-family: 'JetBrains Mono', monospace; }
     .contact-info a:hover { color: var(--am-cyan); text-decoration: underline; }
-    .directory-tools { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; gap: 10px; margin-bottom: 14px; align-items: center; }
-    .directory-tools input, .directory-tools select { padding: 11px 12px; border-radius: 11px; font-size: 12px; }
+    .directory-tools { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; gap: 10px; margin-bottom: 18px; align-items: center; padding: 12px; border: 1px solid rgba(0,240,255,.12); border-radius: 15px; background: rgba(5,9,18,.42); }
+    .directory-tools input, .directory-tools select { padding: 11px 12px; border-radius: 11px; font-size: 12px; background: rgba(4,7,14,.78); }
     .directory-count { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
     .contact-quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .contact-copy-btn {
@@ -732,6 +747,13 @@
       color: var(--text-secondary); font: inherit; font-size: 9px; cursor: pointer;
     }
     .contact-copy-btn:hover { color: var(--am-cyan); border-color: rgba(0,240,255,.3); }
+    #contactsModal .modal-content, #champContactsModal .modal-content { animation: surface-arrive .45s cubic-bezier(.2,.8,.2,1) both; }
+    #contactsModal .modal-header h3, #champContactsModal .modal-header h3 {
+      background: linear-gradient(105deg, #fff 10%, #b9fbff 48%, #d1b5ff 82%, #fff);
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    #contactsModal .contact-actions, #champContactsModal .contact-actions { top: 16px; right: 16px; }
+    #contactsModal .action-icon-btn, #champContactsModal .action-icon-btn { width: 32px; height: 32px; border-radius: 9px; }
 
     .contact-badges { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
     .contact-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; display: inline-flex; align-items: center; }
@@ -884,6 +906,9 @@
       .directory-tools { grid-template-columns: 1fr 1fr; }
       #scheduleModal .directory-tools > input { grid-column: 1 / -1; }
       .directory-count { grid-column: 1 / -1; }
+      #contactsModal .modal-content, #champContactsModal .modal-content { padding-top: 18px; }
+      #contactsModal .directory-tools, #champContactsModal .directory-tools { padding: 9px; }
+      #contactsModal .contact-card, #champContactsModal .champ-contact-card { padding: 17px; }
 
       #callSheetModal .modal-content { padding: 10px 10px 0; }
       #callSheetModal .modal-header { position: sticky; top: -10px; z-index: 2; padding: 4px 0 10px; background: #090c15; }
@@ -2175,6 +2200,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=40" defer></script>
+  <script src="app.js?v=41" defer></script>
 </body>
 </html>
