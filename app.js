@@ -1484,7 +1484,51 @@ function initActReadiness() {
     section.dataset.readinessReady = 'true';
     section.addEventListener('input', updateActReadiness);
     section.addEventListener('change', updateActReadiness);
+    section.addEventListener('input', event => {
+        if (event.target.id === 'participant-name') queueRecipientSuggestion();
+    });
+    section.addEventListener('change', event => {
+        if (event.target.id === 'participant-name') queueRecipientSuggestion();
+    });
     updateActReadiness();
+}
+
+function queueRecipientSuggestion() {
+    clearTimeout(queueRecipientSuggestion.timer);
+    queueRecipientSuggestion.timer = setTimeout(renderRecipientSuggestion, 450);
+}
+
+function getLastActForRecipient(name) {
+    const normalized = String(name || '').trim().toLocaleLowerCase('ru');
+    if (normalized.length < 3) return null;
+    return getActsHistory().find(act =>
+        String(act.participant || '').trim().toLocaleLowerCase('ru') === normalized
+    ) || null;
+}
+
+function renderRecipientSuggestion() {
+    const container = document.getElementById('recipient-suggestion');
+    if (!container) return;
+    const act = getLastActForRecipient(document.getElementById('participant-name')?.value);
+    if (!act || ((!act.contact || act.contact === '—') && (!act.location || act.location === 'Не указана'))) {
+        container.replaceChildren();
+        container.classList.remove('visible');
+        return;
+    }
+    const text = document.createElement('span');
+    text.innerHTML = `<strong>Последний акт:</strong> ${escapeHtml(act.location || 'без площадки')} · ${escapeHtml(act.contact || 'без контакта')}`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Заполнить';
+    button.addEventListener('click', () => {
+        if (act.contact && act.contact !== '—') document.getElementById('contact-input').value = act.contact;
+        if (act.location && act.location !== 'Не указана') document.getElementById('act-location-input').value = act.location;
+        updateActReadiness();
+        container.classList.remove('visible');
+        showToast('Данные получателя заполнены');
+    });
+    container.replaceChildren(text, button);
+    container.classList.add('visible');
 }
 
 function updateActReadiness() {
@@ -3523,6 +3567,7 @@ function onEmployeeSelect(name) {
     const emp = EMPLOYEES_LIST.find(e => e.name === name);
     const input = document.getElementById('contact-input');
     if (emp && emp.phone && input) input.value = formatPhoneNumberStr(emp.phone);
+    queueRecipientSuggestion();
 }
 
 function onCountryCodeChange() { const i = document.getElementById('contact-input'); if (i) formatPhoneNumber(i); }

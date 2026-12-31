@@ -590,6 +590,13 @@
     .form-group.invalid input, .form-group.invalid select, .form-group.invalid textarea { border-color: var(--status-busy); box-shadow: 0 0 0 3px rgba(255,42,109,.08); }
     .field-error { display: none; margin-top: 6px; color: #ff8aa9; font-size: 10px; }
     .form-group.invalid .field-error { display: block; }
+    .recipient-suggestion {
+      display: none; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 9px 10px;
+      border: 1px solid rgba(0,240,255,.2); border-radius: 10px; background: rgba(0,240,255,.055); color: var(--text-secondary); font-size: 10px;
+    }
+    .recipient-suggestion.visible { display: flex; }
+    .recipient-suggestion strong { color: var(--am-cyan); }
+    .recipient-suggestion button { flex: 0 0 auto; padding: 6px 8px; border: 1px solid rgba(0,240,255,.3); border-radius: 7px; background: rgba(0,240,255,.1); color: var(--am-cyan); font: inherit; font-weight: 800; cursor: pointer; }
 
     label { font-size: 11px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
     input[type="text"], input[type="date"], input[type="time"], select, textarea {
@@ -1314,6 +1321,7 @@
           <div id="participant-container">
             <input type="text" id="participant-name" placeholder="Введите ФИО участника...">
           </div>
+          <div id="recipient-suggestion" class="recipient-suggestion" role="status" aria-live="polite"></div>
         </div>
 
         <div class="form-group">
@@ -2108,6 +2116,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=29" defer></script>
+  <script src="app.js?v=30" defer></script>
 </body>
 </html>
