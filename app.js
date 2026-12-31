@@ -2358,6 +2358,21 @@ function renderVenuesTable() {
     filtered.forEach(({ v, originalIndex }) => {
         const addressText = v.address || '—';
         const mapsUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(v.name + ', ' + addressText)}`;
+        const scheduleMatches = SCHEDULE_LIST.filter(item => {
+            const venueText = `${v.name || ''} ${v.address || ''}`.toLocaleLowerCase('ru');
+            const scheduleText = `${item.location || ''}`.toLocaleLowerCase('ru');
+            const nameMatches = v.name && scheduleText.includes(String(v.name).toLocaleLowerCase('ru'));
+            const addressMatches = v.address && scheduleText.includes(String(v.address).toLocaleLowerCase('ru'));
+            return nameMatches || addressMatches || (venueText && scheduleText === venueText.trim());
+        }).sort((a, b) => {
+            const aRange = getScheduleDateAndRange(a.time, new Date().getFullYear());
+            const bRange = getScheduleDateAndRange(b.time, new Date().getFullYear());
+            return String(aRange?.date || '99.99.9999').split('.').reverse().join('') - String(bRange?.date || '99.99.9999').split('.').reverse().join('')
+                || (aRange?.start || 9999) - (bRange?.start || 9999);
+        });
+        const nextEvent = scheduleMatches[0];
+        const statusText = v.status || 'Активна';
+        const inactiveStatus = /закры|неактив|архив|выход/i.test(statusText);
         const card = document.createElement('div');
         card.className = 'venue-card';
         card.innerHTML = `
@@ -2365,13 +2380,23 @@ function renderVenuesTable() {
                 <button class="action-icon-btn" onclick="openVenueEditorModal(${originalIndex})">✏️</button>
                 <button class="action-icon-btn delete" onclick="deleteVenue(${originalIndex})">🗑️</button>
             </div>
-            <div class="contact-name">${escapeHtml(v.name)}</div>
-            <div class="contact-role">📍 <a href="${escapeHtml(mapsUrl)}" target="_blank" style="color: var(--am-cyan); text-decoration: none;">${escapeHtml(addressText)}</a></div>
+            <div class="venue-status-row">
+              <div class="contact-name" style="padding-right:0">${escapeHtml(v.name)}</div>
+              <span class="venue-status ${inactiveStatus ? 'muted' : ''}">${escapeHtml(statusText)}</span>
+            </div>
+            <div class="contact-role">📍 <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener" style="color: var(--am-cyan); text-decoration: none;">${escapeHtml(addressText)}</a></div>
             <div class="contact-info">
                 <div>👤 <b>Ответственный:</b> ${escapeHtml(v.manager || '—')}</div>
                 ${v.phone ? `<div>📞 <a href="tel:${escapeHtml(v.phone)}">${escapeHtml(formatPhoneNumberStr(v.phone))}</a></div>` : ''}
             </div>
+            <div class="venue-metrics">
+              <div class="venue-metric"><strong>${scheduleMatches.length}</strong><span>Событий в расписании</span></div>
+              <div class="venue-metric"><strong>${nextEvent ? String(nextEvent.time || '').split(' ')[0] : '—'}</strong><span>Ближайший день</span></div>
+            </div>
+            ${nextEvent ? `<div class="venue-next"><strong>${escapeHtml(nextEvent.time || '')}</strong><br>${escapeHtml(nextEvent.comp || 'Защита')} · ${escapeHtml(nextEvent.participant || '')}</div>` : `<div class="venue-next">Событий в расписании для этой площадки пока нет</div>`}
+            ${v.notes ? `<div class="venue-notes">📝 ${escapeHtml(v.notes)}</div>` : ''}
             <div class="contact-quick-actions">
+                <a class="contact-copy-btn" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener">🧭 Маршрут</a>
                 <button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(v.address || ''))}, 'Адрес')">⧉ Адрес</button>
                 ${v.phone ? `<button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(v.phone))}, 'Телефон')">⧉ Телефон</button>` : ''}
             </div>
@@ -2429,12 +2454,14 @@ function openVenueEditorModal(idx = -1) {
         document.getElementById('edit-venue-manager').value = v.manager;
         document.getElementById('edit-venue-phone').value = formatPhoneNumberStr(v.phone);
         document.getElementById('edit-venue-status').value = v.status;
+        document.getElementById('edit-venue-notes').value = v.notes || '';
     } else {
         document.getElementById('edit-venue-name').value = '';
         document.getElementById('edit-venue-address').value = '';
         document.getElementById('edit-venue-manager').value = '';
         document.getElementById('edit-venue-phone').value = '';
         document.getElementById('edit-venue-status').value = 'Активна';
+        document.getElementById('edit-venue-notes').value = '';
     }
     document.getElementById('venueEditorModal').style.display = 'flex';
 }
@@ -2447,7 +2474,8 @@ function saveVenueData() {
         address: document.getElementById('edit-venue-address').value.trim(),
         manager: document.getElementById('edit-venue-manager').value.trim(),
         phone: document.getElementById('edit-venue-phone').value.trim(),
-        status: document.getElementById('edit-venue-status').value.trim()
+        status: document.getElementById('edit-venue-status').value.trim(),
+        notes: document.getElementById('edit-venue-notes').value.trim()
     };
     if (!data.name) { alert('Укажите название!'); return; }
     if (idx >= 0) VENUES_LIST[idx] = data; else VENUES_LIST.unshift(data);
