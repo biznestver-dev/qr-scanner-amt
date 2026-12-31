@@ -292,6 +292,7 @@ let callSheetData = {
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
+    initAppErrorReporting();
     initData();
     await initAccessMode();
     initUI();
@@ -355,6 +356,22 @@ function initUI() {
     initTelegramWebApp();
     initQrScanner();
     renderScanHistory();
+}
+
+function initAppErrorReporting() {
+    if (initAppErrorReporting.ready) return;
+    initAppErrorReporting.ready = true;
+    let lastErrorAt = 0;
+    const report = () => {
+        const now = Date.now();
+        if (now - lastErrorAt < 10000) return;
+        lastErrorAt = now;
+        const banner = document.getElementById('app-error-banner');
+        banner?.classList.add('visible');
+        showToast('Произошла ошибка в интерфейсе');
+    };
+    window.addEventListener('error', report);
+    window.addEventListener('unhandledrejection', report);
 }
 
 function openPreferencesModal() {
@@ -593,10 +610,14 @@ function initNetworkStatusListener() {
     window.addEventListener('online', () => {
         updateStatus();
         setCloudSyncState('checking');
+        showToast('Соединение восстановлено');
         loadDbFromCloud();
         flushOfflineSyncQueue();
     });
-    window.addEventListener('offline', updateStatus);
+    window.addEventListener('offline', () => {
+        updateStatus();
+        showToast('Нет сети — изменения сохранятся локально');
+    });
     updateStatus();
 }
 
