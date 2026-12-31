@@ -633,6 +633,14 @@
       border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(25, 34, 60, 0.4); color: var(--text-secondary); cursor: pointer;
     }
     .filter-tab.active { background: var(--accent-gradient); color: #fff; border-color: transparent; box-shadow: 0 0 20px var(--accent-glow); }
+    .db-tools {
+      display: grid; grid-template-columns: minmax(180px, 1fr) 210px 190px auto; gap: 10px; margin-bottom: 14px; align-items: end;
+    }
+    .db-tool-field { display: flex; flex-direction: column; gap: 5px; }
+    .db-tool-field label { margin: 0; font-size: 9px; }
+    .db-tool-field select, .db-tool-field input { padding: 11px 12px; border-radius: 11px; font-size: 12px; }
+    .db-results-count { padding-bottom: 11px; color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+    .db-clear-filters { min-height: 40px; padding: 9px 12px; }
 
     .search-bar { margin-bottom: 20px; }
     .table-wrapper { overflow-y: auto; flex: 1; border: 1px solid var(--glass-border); border-radius: 16px; }
@@ -716,6 +724,9 @@
       .modal-header > div:first-child h3 { overflow-wrap: anywhere; }
       .modal-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
       .modal-actions > button { min-height: 40px; }
+      .db-tools { grid-template-columns: 1fr 1fr; }
+      .db-results-count { padding: 4px 2px; }
+      .db-clear-filters { width: 100%; }
 
       #callSheetModal .modal-content { padding: 10px 10px 0; }
       #callSheetModal .modal-header { position: sticky; top: -10px; z-index: 2; padding: 4px 0 10px; background: #090c15; }
@@ -1339,7 +1350,29 @@
         <button class="filter-tab tab-free" id="tab-free" onclick="setDbStatusFilter('free')">🟢 В офисе</button>
         <button class="filter-tab tab-busy" id="tab-busy" onclick="setDbStatusFilter('busy')">🔴 На площадке</button>
       </div>
-      <div class="search-bar"><input type="text" id="dbSearchInput" placeholder="Быстрый поиск..." oninput="filterDbTable()"></div>
+      <div class="db-tools">
+        <div class="db-tool-field">
+          <label for="dbSearchInput">Поиск</label>
+          <input type="search" id="dbSearchInput" placeholder="Инв. номер, модель, серийный…" oninput="filterDbTable()">
+        </div>
+        <div class="db-tool-field">
+          <label for="db-category-filter">Категория</label>
+          <select id="db-category-filter" onchange="filterDbTable()"><option value="">Все категории</option></select>
+        </div>
+        <div class="db-tool-field">
+          <label for="db-sort-select">Сортировка</label>
+          <select id="db-sort-select" onchange="filterDbTable()">
+            <option value="inv-asc">Инв. номер ↑</option>
+            <option value="name-asc">Название А—Я</option>
+            <option value="status-busy">Сначала на площадке</option>
+            <option value="category">По категории</option>
+          </select>
+        </div>
+        <div>
+          <div id="db-results-count" class="db-results-count" aria-live="polite">0 позиций</div>
+          <button type="button" class="add-row-btn db-clear-filters" onclick="resetDbFilters()">Сбросить</button>
+        </div>
+      </div>
       <div class="table-wrapper">
         <table class="db-table">
           <thead>
@@ -1890,6 +1923,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=14" defer></script>
+  <script src="app.js?v=15" defer></script>
 </body>
 </html>

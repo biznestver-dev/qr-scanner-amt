@@ -1292,17 +1292,36 @@ function renderDbTable() {
     if (!tbody || !window.EQUIPMENT_DB) return;
     tbody.innerHTML = '';
     const search = (document.getElementById('dbSearchInput')?.value || '').toLowerCase().trim();
-
-    Object.values(window.EQUIPMENT_DB).forEach(item => {
+    const category = document.getElementById('db-category-filter')?.value || '';
+    const sort = document.getElementById('db-sort-select')?.value || 'inv-asc';
+    const allItems = Object.values(window.EQUIPMENT_DB);
+    populateDbCategoryFilter(allItems);
+    const items = allItems.filter(item => {
         const rawStatus = item.status || 'В офисе';
         const isFree = rawStatus.toLowerCase().includes('свобод') || rawStatus.toLowerCase().includes('офис');
-        if (currentStatusFilter === 'free' && !isFree) return;
-        if (currentStatusFilter === 'busy' && isFree) return;
+        if (currentStatusFilter === 'free' && !isFree) return false;
+        if (currentStatusFilter === 'busy' && isFree) return false;
+        if (category && item.category !== category) return false;
         const text = `${item.inv} ${item.category} ${item.name} ${item.sn} ${rawStatus}`.toLowerCase();
-        if (!search || text.includes(search)) {
-            const badge = isFree ? 'free' : 'busy';
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
+        return !search || text.includes(search);
+    });
+    items.sort((a, b) => {
+        if (sort === 'name-asc') return String(a.name).localeCompare(String(b.name), 'ru', { numeric: true });
+        if (sort === 'category') return String(a.category).localeCompare(String(b.category), 'ru') || String(a.inv).localeCompare(String(b.inv), 'ru', { numeric: true });
+        if (sort === 'status-busy') {
+            const aBusy = !String(a.status || 'В офисе').toLowerCase().match(/свобод|офис/);
+            const bBusy = !String(b.status || 'В офисе').toLowerCase().match(/свобод|офис/);
+            if (aBusy !== bBusy) return aBusy ? -1 : 1;
+        }
+        return String(a.inv).localeCompare(String(b.inv), 'ru', { numeric: true });
+    });
+
+    items.forEach(item => {
+        const rawStatus = item.status || 'В офисе';
+        const isFree = rawStatus.toLowerCase().includes('свобод') || rawStatus.toLowerCase().includes('офис');
+        const badge = isFree ? 'free' : 'busy';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
                 <td><button class="select-btn" onclick="openEquipmentHistory(${escapeHtml(JSON.stringify(item.inv))})">${escapeHtml(item.inv)}</button></td>
                 <td>${escapeHtml(item.category)}</td>
                 <td>${escapeHtml(item.name)}</td>
@@ -1317,9 +1336,10 @@ function renderDbTable() {
                     </div>
                 </td>
             `;
-            tbody.appendChild(tr);
-        }
+        tbody.appendChild(tr);
     });
+    const count = document.getElementById('db-results-count');
+    if (count) count.textContent = `${items.length} из ${allItems.length} позиций`;
 
     let massPanel = document.getElementById('db-mass-actions-panel');
     const tableWrapper = tbody.closest('.table-wrapper');
@@ -1333,6 +1353,31 @@ function renderDbTable() {
         `;
         tableWrapper.parentNode.insertBefore(massPanel, tableWrapper);
     }
+}
+
+function populateDbCategoryFilter(items) {
+    const select = document.getElementById('db-category-filter');
+    if (!select) return;
+    const current = select.value;
+    const categories = [...new Set(items.map(item => String(item.category || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'ru'));
+    if (select.dataset.populated === String(categories.length)) return;
+    select.replaceChildren(new Option('Все категории', ''));
+    categories.forEach(category => select.add(new Option(category, category)));
+    if (categories.includes(current)) select.value = current;
+    select.dataset.populated = String(categories.length);
+}
+
+function resetDbFilters() {
+    currentStatusFilter = 'all';
+    document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.toggle('active', tab.id === 'tab-all'));
+    const search = document.getElementById('dbSearchInput');
+    const category = document.getElementById('db-category-filter');
+    const sort = document.getElementById('db-sort-select');
+    if (search) search.value = '';
+    if (category) category.value = '';
+    if (sort) sort.value = 'inv-asc';
+    renderDbTable();
 }
 
 function filterDbTable() { renderDbTable(); }
