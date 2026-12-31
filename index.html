@@ -573,6 +573,15 @@
     .scan-history-item:hover { border-color: rgba(0,240,255,.35); background: rgba(0,240,255,.06); }
     .scan-history-item strong { display: block; overflow: hidden; color: var(--am-cyan); font: 600 10px 'JetBrains Mono', monospace; text-overflow: ellipsis; white-space: nowrap; }
     .scan-history-item span { display: block; overflow: hidden; margin-top: 3px; color: var(--text-secondary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .act-readiness {
+      margin-bottom: 18px; padding: 13px 14px; border: 1px solid var(--glass-border); border-radius: 14px; background: rgba(9,12,21,.46);
+    }
+    .act-readiness-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--text-secondary); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    .act-readiness-bar { height: 5px; overflow: hidden; margin-bottom: 11px; border-radius: 99px; background: rgba(255,255,255,.07); }
+    .act-readiness-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--am-orange), var(--am-cyan), var(--status-free)); transition: width .25s ease; }
+    .act-readiness-steps { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
+    .act-readiness-step { padding: 7px 6px; border: 1px solid var(--glass-border); border-radius: 9px; color: var(--text-muted); font-size: 9px; text-align: center; }
+    .act-readiness-step.done { border-color: rgba(16,185,129,.35); color: #86efac; background: rgba(16,185,129,.07); }
     .access-role-label { margin-left: auto; padding: 6px 10px; border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-secondary); font-size: 11px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
     @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
@@ -1218,6 +1227,18 @@
 
       <div style="grid-column: 1 / -1; display: flex; gap: 12px; margin-bottom: 20px;">
         <button class="btn" onclick="toggleMassReturnMode()" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4); color: var(--status-free);">📥 Режим массового возврата</button>
+      </div>
+
+      <div id="act-readiness" class="act-readiness" aria-live="polite">
+        <div class="act-readiness-header"><span>Готовность акта</span><strong id="act-readiness-label">0 из 5</strong></div>
+        <div class="act-readiness-bar"><span id="act-readiness-progress"></span></div>
+        <div class="act-readiness-steps">
+          <span class="act-readiness-step" data-step="equipment">Оборудование</span>
+          <span class="act-readiness-step" data-step="recipient">Получатель</span>
+          <span class="act-readiness-step" data-step="contact">Контакт</span>
+          <span class="act-readiness-step" data-step="location">Площадка</span>
+          <span class="act-readiness-step" data-step="date">Дата</span>
+        </div>
       </div>
 
       <div class="form-grid">
@@ -2084,6 +2105,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=26" defer></script>
+  <script src="app.js?v=28" defer></script>
 </body>
 </html>

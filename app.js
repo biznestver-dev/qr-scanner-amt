@@ -357,6 +357,7 @@ function initUI() {
     initQrScanner();
     renderScanHistory();
     initWorkflowShortcuts();
+    initActReadiness();
 }
 
 function initWorkflowShortcuts() {
@@ -1459,6 +1460,7 @@ function renderSelectedItems() {
     if (!container) return;
     const countEl = document.getElementById('items-count');
     if (countEl) countEl.innerText = currentActItems.length;
+    updateActReadiness();
 
     if (currentActItems.length === 0) {
         container.innerHTML = `<p style="font-size: 13px; color: var(--text-muted);">Сканируйте QR или введите инвентарный номер</p>`;
@@ -1474,6 +1476,37 @@ function renderSelectedItems() {
             </div>
         </div>
     `).join('');
+}
+
+function initActReadiness() {
+    const section = document.getElementById('section-mtb');
+    if (!section || section.dataset.readinessReady) return;
+    section.dataset.readinessReady = 'true';
+    section.addEventListener('input', updateActReadiness);
+    section.addEventListener('change', updateActReadiness);
+    updateActReadiness();
+}
+
+function updateActReadiness() {
+    const label = document.getElementById('act-readiness-label');
+    const progress = document.getElementById('act-readiness-progress');
+    if (!label || !progress) return;
+    const hasEquipment = currentActItems.length > 0
+        || Boolean(document.getElementById('inv-input')?.value.trim() && document.getElementById('equipment-name')?.value.trim());
+    const noReturnDate = Boolean(document.getElementById('no-return-date-checkbox')?.checked);
+    const steps = {
+        equipment: hasEquipment,
+        recipient: Boolean(document.getElementById('participant-name')?.value.trim()),
+        contact: Boolean(document.getElementById('contact-input')?.value.trim()),
+        location: Boolean(document.getElementById('act-location-input')?.value.trim()),
+        date: noReturnDate || Boolean(document.getElementById('return-date-input')?.value)
+    };
+    const complete = Object.values(steps).filter(Boolean).length;
+    label.textContent = `${complete} из 5`;
+    progress.style.width = `${complete * 20}%`;
+    Object.entries(steps).forEach(([name, done]) => {
+        document.querySelector(`.act-readiness-step[data-step="${name}"]`)?.classList.toggle('done', done);
+    });
 }
 
 function openDbModal() { renderDbTable(); document.getElementById('dbModal').style.display = 'flex'; }
@@ -2057,6 +2090,7 @@ function resetForm() {
     const l = document.getElementById('act-location-input'); if (l) l.value = '';
     const m = document.getElementById('comment-input'); if (m) m.value = '';
     updateInvActionButton();
+    updateActReadiness();
 }
 
 function getFullContactValue() { return document.getElementById('contact-input')?.value.trim() || '—'; }
