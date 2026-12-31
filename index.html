@@ -266,6 +266,8 @@
     .preference-copy strong { display: block; color: #fff; font-size: 13px; }
     .preference-copy span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
     .preference-row input { flex: 0 0 auto; width: 19px; height: 19px; accent-color: var(--am-cyan); cursor: pointer; }
+    .shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin-top: 14px; padding: 14px; border-top: 1px solid var(--glass-border); color: var(--text-secondary); font-size: 10px; }
+    .shortcut-list kbd { padding: 4px 7px; border: 1px solid var(--glass-border); border-radius: 6px; color: #fff; background: rgba(255,255,255,.05); font: 10px 'JetBrains Mono', monospace; text-align: center; }
     body.ui-compact .neon-card { min-height: 112px; padding: 17px; }
     body.ui-compact .main-menu-view { gap: 18px; }
     body.ui-compact .dashboard-tools { gap: 11px; }
@@ -1350,6 +1352,13 @@
           <input id="pref-compact" type="checkbox" onchange="saveInterfacePreferences()">
         </label>
         <button type="button" class="btn" onclick="resetInterfacePreferences()">Сбросить настройки</button>
+        <div class="shortcut-list" aria-label="Горячие клавиши">
+          <kbd>/</kbd><span>Открыть глобальный поиск</span>
+          <kbd>Alt + H</kbd><span>Главное меню</span>
+          <kbd>Alt + S</kbd><span>Сканер оборудования</span>
+          <kbd>Alt + B</kbd><span>База МТБ</span>
+          <kbd>Alt + C</kbd><span>Контакты сотрудников</span>
+        </div>
       </div>
     </div>
   </div>
@@ -2061,6 +2070,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=23" defer></script>
+  <script src="app.js?v=24" defer></script>
 </body>
 </html>

@@ -356,6 +356,32 @@ function initUI() {
     initTelegramWebApp();
     initQrScanner();
     renderScanHistory();
+    initWorkflowShortcuts();
+}
+
+function initWorkflowShortcuts() {
+    if (initWorkflowShortcuts.ready) return;
+    initWorkflowShortcuts.ready = true;
+    document.addEventListener('keydown', event => {
+        if (!event.altKey || event.ctrlKey || event.metaKey) return;
+        const key = event.key.toLowerCase();
+        if (!['h', 's', 'b', 'c'].includes(key)) return;
+        event.preventDefault();
+        if (key === 'h') navigateMobile('home');
+        if (key === 's') navigateMobile('scan');
+        if (key === 'b') navigateMobile('db');
+        if (key === 'c') navigateMobile('contacts');
+    });
+    window.addEventListener('beforeunload', event => {
+        const hasActDraft = currentActItems.length > 0
+            || Boolean(document.getElementById('inv-input')?.value.trim())
+            || Boolean(document.getElementById('participant-name')?.value.trim());
+        const callsheetIsOpen = document.getElementById('callSheetModal')?.style.display === 'flex';
+        if (!hasActDraft && !callsheetIsOpen) return;
+        if (callsheetIsOpen) saveCallSheetDraft();
+        event.preventDefault();
+        event.returnValue = '';
+    });
 }
 
 function initAppErrorReporting() {
