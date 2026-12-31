@@ -1,8 +1,8 @@
-const CACHE_NAME = 'qr-scanner-am-v28';
+const CACHE_NAME = 'qr-scanner-am-v29';
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js?v=28',
+  './app.js?v=29',
   './assets/artmasters-logo.png',
   './equipment.js',
   './assets/icons/equipment.png',

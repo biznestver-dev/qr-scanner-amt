@@ -1924,10 +1924,7 @@ function deleteActFromHistory(actNum) {
 
 async function generateAndPrintAct() {
     const data = collectActData();
-    if (!data) {
-        alert('Невозможно сформировать акт: проверьте, добавлено ли оборудование и заполнены ли обязательные поля.');
-        return;
-    }
+    if (!data) return;
 
     try {
         data.num = await reserveNextActNumber();
@@ -1985,10 +1982,25 @@ function collectActData() {
     const invInput = document.getElementById('inv-input')?.value.trim();
     const nameInput = document.getElementById('equipment-name')?.value.trim();
     if (invInput && nameInput && !currentActItems.some(i => i.inv === invInput)) { currentActItems.push({ inv: invInput, name: nameInput }); }
-    if (currentActItems.length === 0) { alert('Добавьте оборудование!'); return null; }
-    const h = getActsHistory();
+    clearActValidation();
+    const invalid = [];
+    if (currentActItems.length === 0) invalid.push({ field: 'inv-action-btn-container', message: 'Добавьте хотя бы одну позицию оборудования' });
+    const participant = getParticipantValue();
+    if (!participant) invalid.push({ field: 'participant-container', message: 'Укажите получателя' });
+    const location = document.getElementById('act-location-input')?.value.trim();
+    if (!location) invalid.push({ field: 'act-location-input', message: 'Укажите площадку выдачи' });
     const noRet = document.getElementById('no-return-date-checkbox')?.checked;
     const rawDate = document.getElementById('return-date-input')?.value;
+    if (!noRet && !rawDate) invalid.push({ field: 'return-date-input', message: 'Укажите дату возврата или выберите прочерк' });
+    if (invalid.length) {
+        invalid.forEach(item => markActFieldInvalid(item.field, item.message));
+        const firstField = document.querySelector('.form-group.invalid input, .form-group.invalid select, .form-group.invalid textarea');
+        firstField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstField?.focus({ preventScroll: true });
+        showToast(`Заполните поля: ${invalid.length}`);
+        return null;
+    }
+    const h = getActsHistory();
     let retDate = '—';
     if (!noRet && rawDate) { const p = rawDate.split('-'); retDate = `${p[2]}.${p[1]}.${p[0]}`; }
     return {
@@ -1999,13 +2011,31 @@ function collectActData() {
         items: currentActItems.map(item => ({ ...item, status: 'Выдано' })),
         status: 'Выдано',
         comp: document.getElementById('competence-select').value,
-        location: document.getElementById('act-location-input')?.value.trim() || 'Не указана',
+        location,
         manager: document.getElementById('manager-select').value,
         role: document.getElementById('recipient-role-select').value,
-        participant: getParticipantValue() || '—',
+        participant,
         contact: getFullContactValue(),
         comment: document.getElementById('comment-input').value || '—'
     };
+}
+
+function clearActValidation() {
+    document.querySelectorAll('#section-mtb .form-group.invalid').forEach(group => group.classList.remove('invalid'));
+    document.querySelectorAll('#section-mtb .field-error').forEach(error => error.remove());
+}
+
+function markActFieldInvalid(fieldId, message) {
+    const field = document.getElementById(fieldId);
+    const group = field?.closest('.form-group');
+    if (!group) return;
+    group.classList.add('invalid');
+    if (!group.querySelector('.field-error')) {
+        const error = document.createElement('span');
+        error.className = 'field-error';
+        error.textContent = message;
+        group.appendChild(error);
+    }
 }
 
 function preparePrintArea(act) {
@@ -3345,10 +3375,7 @@ function exportCallSheetToCSV() {
 
 async function downloadActWord() {
     const actData = collectActData();
-    if (!actData) {
-        alert('Невозможно скачать акт: добавьте оборудование в список!');
-        return;
-    }
+    if (!actData) return;
     try {
         actData.num = await reserveNextActNumber();
     } catch (e) {
