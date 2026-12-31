@@ -507,6 +507,33 @@
     .scanner-actions { width: 100%; max-width: 480px; margin: -14px auto 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .scanner-actions .btn { margin: 0; }
     #scanner-status { color: var(--text-secondary); font-size: 12px; text-align: center; }
+    .scan-feedback {
+      display: none; width: 100%; max-width: 480px; margin: -4px auto 18px; padding: 12px 14px;
+      border: 1px solid var(--glass-border); border-radius: 13px; background: rgba(9,12,21,.62);
+    }
+    .scan-feedback.visible { display: flex; align-items: center; justify-content: space-between; gap: 12px; animation: section-arrive .3s ease both; }
+    .scan-feedback[data-state="free"] { border-color: rgba(16,185,129,.35); }
+    .scan-feedback[data-state="busy"] { border-color: rgba(255,42,109,.35); }
+    .scan-feedback[data-state="unknown"] { border-color: rgba(255,170,0,.35); }
+    .scan-feedback-copy { min-width: 0; }
+    .scan-feedback-copy strong { display: block; overflow: hidden; color: #fff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .scan-feedback-copy span { display: block; margin-top: 3px; color: var(--text-secondary); font-size: 10px; }
+    .scan-history {
+      display: none; width: 100%; max-width: 940px; margin: 0 auto 18px; padding: 13px;
+      border: 1px solid var(--glass-border); border-radius: 14px; background: rgba(9,12,21,.42);
+    }
+    .scan-history.visible { display: block; }
+    .scan-history-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .scan-history-header span { color: var(--text-secondary); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .scan-history-clear { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 10px; cursor: pointer; }
+    .scan-history-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .scan-history-item {
+      min-width: 0; padding: 9px 10px; border: 1px solid var(--glass-border); border-radius: 10px;
+      color: inherit; background: rgba(255,255,255,.025); text-align: left; cursor: pointer;
+    }
+    .scan-history-item:hover { border-color: rgba(0,240,255,.35); background: rgba(0,240,255,.06); }
+    .scan-history-item strong { display: block; overflow: hidden; color: var(--am-cyan); font: 600 10px 'JetBrains Mono', monospace; text-overflow: ellipsis; white-space: nowrap; }
+    .scan-history-item span { display: block; overflow: hidden; margin-top: 3px; color: var(--text-secondary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
     .access-role-label { margin-left: auto; padding: 6px 10px; border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-secondary); font-size: 11px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
     @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
@@ -753,6 +780,9 @@
       .inv-input-group, .phone-input-group { flex-wrap: wrap; }
       .inv-input-group > input, .phone-input-group > input { min-width: 0; flex: 1 1 150px; }
       .phone-country-select { width: 105px !important; }
+      .scan-history-list { grid-template-columns: 1fr 1fr; }
+      .scan-feedback.visible { align-items: flex-start; }
+      .scan-feedback .add-row-btn { flex: 0 0 auto; padding: 7px 9px; font-size: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1078,6 +1108,14 @@
       <div class="scanner-actions">
         <button id="app-scan-btn" class="btn" onclick="toggleQrScanner()" disabled>📷 Сканировать QR</button>
         <span id="scanner-status" aria-live="polite">Подготовка камеры...</span>
+      </div>
+      <div id="scan-feedback" class="scan-feedback" role="status" aria-live="polite"></div>
+      <div id="scan-history" class="scan-history">
+        <div class="scan-history-header">
+          <span>Недавние сканирования</span>
+          <button type="button" class="scan-history-clear" onclick="clearScanHistory()">Очистить</button>
+        </div>
+        <div id="scan-history-list" class="scan-history-list"></div>
       </div>
 
       <div style="grid-column: 1 / -1; display: flex; gap: 12px; margin-bottom: 20px;">
@@ -1852,6 +1890,6 @@
   </div>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=14" defer></script>
 </body>
 </html>

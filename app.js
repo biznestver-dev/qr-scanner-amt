@@ -12,7 +12,8 @@ const APP_STORAGE_KEYS = {
     LAST_CLOUD_SYNC: 'artmasters_last_cloud_sync',
     ACTS_HISTORY: 'artmasters_acts_history',
     CS_HISTORY: 'artmasters_callsheet_history',
-    CS_TEMPLATES: 'artmasters_cs_templates'
+    CS_TEMPLATES: 'artmasters_cs_templates',
+    SCAN_HISTORY: 'artmasters_scan_history'
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6XQyX1upzSIrbq7zw37ZDi3F2giOy9ZbBY8VkjBkN8LiDkAXp0tXh85aKw9lDn8u2/exec";
@@ -350,6 +351,7 @@ function initUI() {
     flushOfflineSyncQueue();
     initTelegramWebApp();
     initQrScanner();
+    renderScanHistory();
 }
 
 async function initAccessMode() {
@@ -1045,6 +1047,7 @@ function onInventoryChange(invVal) {
     if (nameInput) {
         nameInput.value = found ? found.name : '';
     }
+    renderScanFeedback(invVal);
 }
 
 function updateInvActionButton() {
@@ -1093,6 +1096,8 @@ function processStandardScan(scannedInv) {
     if (found) equipName = found.name;
     const nameInput = document.getElementById('equipment-name');
     if (nameInput) nameInput.value = equipName;
+    rememberScan(scannedInv, found);
+    renderScanFeedback(scannedInv);
 
     if (scannedInv && equipName) {
         if (!currentActItems.some(item => item.inv === scannedInv)) {
@@ -1115,6 +1120,97 @@ function addItemToCurrentAct() {
     document.getElementById('equipment-name').value = '';
     updateInvActionButton();
     renderSelectedItems();
+}
+
+function getScanHistory() {
+    const history = loadFromStore(APP_STORAGE_KEYS.SCAN_HISTORY, []);
+    return Array.isArray(history) ? history.filter(item => item && item.code) : [];
+}
+
+function rememberScan(code, equipment) {
+    const normalized = String(code || '').trim().toUpperCase();
+    if (!normalized) return;
+    const history = getScanHistory().filter(item => item.code !== normalized);
+    history.unshift({
+        code: normalized,
+        name: equipment?.name || 'Неизвестное оборудование',
+        scannedAt: Date.now()
+    });
+    saveToStore(APP_STORAGE_KEYS.SCAN_HISTORY, history.slice(0, 6));
+    renderScanHistory();
+}
+
+function renderScanFeedback(code) {
+    const container = document.getElementById('scan-feedback');
+    if (!container) return;
+    const normalized = String(code || '').trim();
+    if (!normalized) {
+        container.replaceChildren();
+        container.classList.remove('visible');
+        return;
+    }
+
+    const equipment = findEquipment(normalized);
+    const status = String(equipment?.status || '').toLowerCase();
+    const isFree = !equipment || status.includes('свобод') || status.includes('офис') || !status;
+    container.dataset.state = equipment ? (isFree ? 'free' : 'busy') : 'unknown';
+    const copy = document.createElement('div');
+    copy.className = 'scan-feedback-copy';
+    const title = document.createElement('strong');
+    title.textContent = equipment ? equipment.name : normalized;
+    const meta = document.createElement('span');
+    meta.textContent = equipment
+        ? `${equipment.inv} · ${equipment.status || 'В офисе'}`
+        : 'Код не найден в базе — можно добавить вручную';
+    copy.append(title, meta);
+
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'add-row-btn';
+    action.textContent = equipment ? 'История' : 'Найти';
+    action.addEventListener('click', () => {
+        if (equipment) openEquipmentHistory(equipment.inv);
+        else {
+            openDbModal();
+            setModalSearch('dbSearchInput', normalized, filterDbTable);
+        }
+    });
+    container.replaceChildren(copy, action);
+    container.classList.add('visible');
+}
+
+function renderScanHistory() {
+    const panel = document.getElementById('scan-history');
+    const list = document.getElementById('scan-history-list');
+    if (!panel || !list) return;
+    const history = getScanHistory();
+    list.replaceChildren();
+    panel.classList.toggle('visible', history.length > 0);
+    history.forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'scan-history-item';
+        const code = document.createElement('strong');
+        code.textContent = item.code;
+        const name = document.createElement('span');
+        name.textContent = item.name;
+        button.append(code, name);
+        button.addEventListener('click', () => reuseScannedCode(item.code));
+        list.appendChild(button);
+    });
+}
+
+function reuseScannedCode(code) {
+    const input = document.getElementById('inv-input');
+    if (!input) return;
+    input.value = code;
+    onInventoryChange(code);
+    input.focus();
+}
+
+function clearScanHistory() {
+    localStorage.removeItem(APP_STORAGE_KEYS.SCAN_HISTORY);
+    renderScanHistory();
 }
 
 function removeItemFromAct(index) {
