@@ -655,6 +655,12 @@
     .badge-status.busy { background: var(--status-busy-bg); color: var(--status-busy); border: 1px solid rgba(255, 42, 109, 0.4); }
     .debtors-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .debtors-summary .badge-status { border-radius: 10px; }
+    .debtors-tools { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 10px; margin-bottom: 14px; }
+    .debtors-tools input, .debtors-tools select { padding: 11px 12px; border-radius: 11px; font-size: 12px; }
+    .debtors-urgency { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .debtors-urgency.overdue { color: var(--status-busy); }
+    .debtors-urgency.today { color: var(--am-orange); }
+    .debtors-urgency.upcoming { color: var(--status-free); }
     .reminder-sent { color: var(--status-free); font-size: 11px; margin-top: 4px; }
 
     .select-btn, .return-btn, .delete-btn, .export-btn, .add-row-btn {
@@ -744,6 +750,7 @@
       .db-tools { grid-template-columns: 1fr 1fr; }
       .db-results-count { padding: 4px 2px; }
       .db-clear-filters { width: 100%; }
+      .debtors-tools { grid-template-columns: 1fr; }
 
       #callSheetModal .modal-content { padding: 10px 10px 0; }
       #callSheetModal .modal-header { position: sticky; top: -10px; z-index: 2; padding: 4px 0 10px; background: #090c15; }
@@ -1456,6 +1463,15 @@
         <button class="close-btn" onclick="closeDebtorsModal()">&times;</button>
       </div>
       <div id="debtorsSummary" class="debtors-summary"></div>
+      <div class="debtors-tools">
+        <input type="search" id="debtorsSearchInput" placeholder="Акт, получатель, контакт, оборудование…" aria-label="Поиск по возвратам" oninput="renderDebtorsTable()">
+        <select id="debtorsPeriodFilter" aria-label="Период возврата" onchange="renderDebtorsTable()">
+          <option value="all">Все незакрытые</option>
+          <option value="overdue">Только просроченные</option>
+          <option value="today">Возврат сегодня</option>
+          <option value="week">Ближайшие 7 дней</option>
+        </select>
+      </div>
       <div class="table-wrapper">
         <table class="db-table">
           <thead>
@@ -1947,6 +1963,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>

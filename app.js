@@ -1551,14 +1551,40 @@ function renderDebtorsTable() {
     if (!tbody || !summary) return;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const acts = getOutstandingActs().sort((a, b) => (parseCustomDate(a.returnDate) || new Date(8640000000000000)) - (parseCustomDate(b.returnDate) || new Date(8640000000000000)));
-    const overdueCount = acts.filter(act => {
+    const allActs = getOutstandingActs().sort((a, b) => (parseCustomDate(a.returnDate) || new Date(8640000000000000)) - (parseCustomDate(b.returnDate) || new Date(8640000000000000)));
+    const query = (document.getElementById('debtorsSearchInput')?.value || '').toLocaleLowerCase('ru').trim();
+    const period = document.getElementById('debtorsPeriodFilter')?.value || 'all';
+    const weekEnd = new Date(today);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+    const acts = allActs.filter(act => {
+        const returnDate = parseCustomDate(act.returnDate);
+        if (period === 'overdue' && (!returnDate || returnDate >= today)) return false;
+        if (period === 'today' && (!returnDate || returnDate.getTime() !== today.getTime())) return false;
+        if (period === 'week' && (!returnDate || returnDate < today || returnDate > weekEnd)) return false;
+        if (!query) return true;
+        const items = Array.isArray(act.items) ? act.items.map(item => `${item.inv || ''} ${item.name || ''}`).join(' ') : '';
+        return `${act.num} ${act.participant || ''} ${act.contact || ''} ${act.location || ''} ${items}`.toLocaleLowerCase('ru').includes(query);
+    });
+    const todayCount = allActs.filter(act => {
+        const date = parseCustomDate(act.returnDate);
+        return date?.getTime() === today.getTime();
+    }).length;
+    const upcomingCount = allActs.filter(act => {
+        const date = parseCustomDate(act.returnDate);
+        return date && date > today && date <= weekEnd;
+    }).length;
+    const overdueCount = allActs.filter(act => {
         const date = parseCustomDate(act.returnDate);
         return date && date < today;
     }).length;
-    summary.innerHTML = `<span class="badge-status busy">Просрочено: ${overdueCount}</span><span class="badge-status ${acts.length ? 'busy' : 'free'}">Не закрыто: ${acts.length}</span>`;
+    summary.innerHTML = `
+        <button type="button" class="badge-status busy" onclick="setDebtorsPeriod('overdue')">Просрочено: ${overdueCount}</button>
+        <button type="button" class="badge-status" style="color:var(--am-orange);border:1px solid rgba(255,170,0,.35);background:rgba(255,170,0,.1);" onclick="setDebtorsPeriod('today')">Сегодня: ${todayCount}</button>
+        <button type="button" class="badge-status free" onclick="setDebtorsPeriod('week')">7 дней: ${upcomingCount}</button>
+        <span class="badge-status ${allActs.length ? 'busy' : 'free'}">Всего: ${allActs.length}</span>
+    `;
     if (acts.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;">Должников нет</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;">По выбранному фильтру возвратов нет</td></tr>';
         return;
     }
     tbody.innerHTML = acts.map(act => {
@@ -1566,16 +1592,26 @@ function renderDebtorsTable() {
         const isOverdue = returnDate && returnDate < today;
         const items = Array.isArray(act.items) ? act.items.map(item => item.name || item.inv).join(', ') : (act.name || act.inv || '—');
         const status = getActStatus(act);
+        const isToday = returnDate?.getTime() === today.getTime();
+        const daysLeft = returnDate ? Math.ceil((returnDate - today) / 86400000) : 0;
+        const urgencyClass = isOverdue ? 'overdue' : isToday ? 'today' : 'upcoming';
+        const urgencyText = isOverdue ? `Просрочено на ${Math.abs(daysLeft)} дн.` : isToday ? 'Вернуть сегодня' : `Осталось ${daysLeft} дн.`;
         return `<tr style="${isOverdue ? 'background: rgba(255, 42, 109, 0.1);' : ''}">
             <td><b>№ ${escapeHtml(act.num)}</b></td>
             <td>${escapeHtml(act.participant || '—')}</td>
-            <td>${escapeHtml(act.returnDate)}${isOverdue ? '<br><span class="badge-status busy">Просрочено</span>' : ''}</td>
+            <td>${escapeHtml(act.returnDate)}<br><span class="debtors-urgency ${urgencyClass}">${urgencyText}</span></td>
             <td><span class="badge-status busy">${escapeHtml(status)}</span></td>
             <td>${escapeHtml(act.contact || '—')}</td>
             <td>${escapeHtml(items)}</td>
             <td><button class="delete-btn" onclick="sendActReminder(${escapeHtml(JSON.stringify(act.num))})">🔔 Напомнить</button></td>
         </tr>`;
     }).join('');
+}
+
+function setDebtorsPeriod(period) {
+    const select = document.getElementById('debtorsPeriodFilter');
+    if (select) select.value = period;
+    renderDebtorsTable();
 }
 
 async function sendActReminder(actNum) {
