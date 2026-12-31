@@ -761,6 +761,7 @@
       .db-clear-filters { width: 100%; }
       .debtors-tools { grid-template-columns: 1fr; }
       .directory-tools { grid-template-columns: 1fr 1fr; }
+      #scheduleModal .directory-tools > input { grid-column: 1 / -1; }
       .directory-count { grid-column: 1 / -1; }
 
       #callSheetModal .modal-content { padding: 10px 10px 0; }
@@ -1356,7 +1357,16 @@
           <button class="close-btn" onclick="closeScheduleModal()">&times;</button>
         </div>
       </div>
-      <div class="search-bar"><input type="text" id="scheduleSearchInput" placeholder="Поиск по расписанию..." oninput="renderScheduleTable()"></div>
+      <div class="directory-tools">
+        <input type="search" id="scheduleSearchInput" placeholder="Компетенция, участник, локация…" aria-label="Поиск расписания" oninput="renderScheduleTable()">
+        <select id="scheduleLocationFilter" aria-label="Фильтр локации" onchange="renderScheduleTable()"><option value="">Все локации</option></select>
+        <select id="scheduleSortSelect" aria-label="Сортировка расписания" onchange="renderScheduleTable()">
+          <option value="time">По времени</option>
+          <option value="competence">По компетенции</option>
+          <option value="location">По локации</option>
+        </select>
+        <span id="scheduleResultsCount" class="directory-count"></span>
+      </div>
       <div class="schedule-grid" id="scheduleGridContainer"></div>
     </div>
   </div>
@@ -1990,6 +2000,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=18" defer></script>
+  <script src="app.js?v=20" defer></script>
 </body>
 </html>

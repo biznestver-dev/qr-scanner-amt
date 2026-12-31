@@ -2107,11 +2107,26 @@ function renderScheduleTable() {
     const container = document.getElementById('scheduleGridContainer');
     if (!container) return;
     const search = (document.getElementById('scheduleSearchInput')?.value || '').toLowerCase().trim();
+    const location = document.getElementById('scheduleLocationFilter')?.value || '';
+    const sort = document.getElementById('scheduleSortSelect')?.value || 'time';
+    populateScheduleLocationFilter();
     container.innerHTML = '';
     const filtered = SCHEDULE_LIST.map((s, originalIndex) => ({ s, originalIndex })).filter(({ s }) => {
         const text = `${s.time} ${s.comp} ${s.participant} ${s.location} ${s.desc}`.toLowerCase();
-        return !search || text.includes(search);
+        return (!location || s.location === location) && (!search || text.includes(search));
+    }).sort((a, b) => {
+        if (sort === 'competence') return String(a.s.comp).localeCompare(String(b.s.comp), 'ru');
+        if (sort === 'location') return String(a.s.location).localeCompare(String(b.s.location), 'ru');
+        const aRange = getScheduleDateAndRange(a.s.time, new Date().getFullYear());
+        const bRange = getScheduleDateAndRange(b.s.time, new Date().getFullYear());
+        const aParts = aRange?.date.split('.').map(Number);
+        const bParts = bRange?.date.split('.').map(Number);
+        const aStamp = aRange && aParts ? new Date(aParts[2], aParts[1] - 1, aParts[0], 0, aRange.start).getTime() : Number.MAX_SAFE_INTEGER;
+        const bStamp = bRange && bParts ? new Date(bParts[2], bParts[1] - 1, bParts[0], 0, bRange.start).getTime() : Number.MAX_SAFE_INTEGER;
+        return aStamp - bStamp || String(a.s.comp).localeCompare(String(b.s.comp), 'ru');
     });
+    const count = document.getElementById('scheduleResultsCount');
+    if (count) count.textContent = `${filtered.length} из ${SCHEDULE_LIST.length}`;
 
     if (filtered.length === 0) {
         container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Ничего не найдено</p>';
@@ -2135,9 +2150,26 @@ function renderScheduleTable() {
                 <div>👤 <b>Участники:</b> ${escapeHtml(s.participant)}</div>
                 <div style="margin-top: 4px; color: var(--text-primary); font-size: 12px;">📝 ${escapeHtml(s.desc)}</div>
             </div>
+            <div class="contact-quick-actions">
+                <button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(locationText))}, 'Локация')">⧉ Локация</button>
+            </div>
         `;
         container.appendChild(card);
     });
+}
+
+function populateScheduleLocationFilter() {
+    const select = document.getElementById('scheduleLocationFilter');
+    if (!select) return;
+    const locations = [...new Set(SCHEDULE_LIST.map(item => String(item.location || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'ru'));
+    const signature = JSON.stringify(locations);
+    if (select.dataset.signature === signature) return;
+    const current = select.value;
+    select.replaceChildren(new Option('Все локации', ''));
+    locations.forEach(location => select.add(new Option(location, location)));
+    if (locations.includes(current)) select.value = current;
+    select.dataset.signature = signature;
 }
 
 function openScheduleEditorModal(idx = -1) {
