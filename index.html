@@ -781,6 +781,21 @@
     .venue-event-type { display: inline-flex; margin-bottom: 4px; padding: 3px 6px; border-radius: 6px; background: rgba(0,240,255,.08); color: var(--am-cyan); font-size: 8px; font-weight: 800; text-transform: uppercase; }
     .venue-schedule-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 7px; }
     .venue-add-event { width: 100%; margin-top: 2px; justify-content: center; }
+    .venue-event-status {
+      display: inline-flex; margin-left: 6px; padding: 3px 6px; border-radius: 6px; font-size: 8px; font-weight: 900; text-transform: uppercase;
+      border: 1px solid rgba(0,240,255,.35); background: rgba(0,240,255,.08); color: var(--am-cyan);
+    }
+    .venue-event-status.active { border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.1); color: #86efac; }
+    .venue-event-status.ended { border-color: rgba(148,163,184,.28); background: rgba(148,163,184,.08); color: #cbd5e1; }
+    .venue-checklist { display: grid; gap: 5px; margin-top: 7px; }
+    .venue-check-item { display: flex; align-items: flex-start; gap: 7px; color: var(--text-secondary); font-size: 9px; line-height: 1.35; }
+    .venue-check-item input { width: 13px; height: 13px; margin-top: 1px; accent-color: var(--am-cyan); }
+    .venue-check-item.done span { color: var(--text-muted); text-decoration: line-through; }
+    .venue-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 3px; }
+    .venue-info-box { padding: 9px 10px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(4,7,14,.35); }
+    .venue-info-box strong { display: block; color: #cbd5e1; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
+    .venue-info-box span { display: block; margin-top: 3px; color: var(--text-secondary); font-size: 10px; line-height: 1.4; }
+    @media (max-width: 768px) { .venue-info-grid { grid-template-columns: 1fr; } }
     .venue-notes { color: var(--text-secondary); font-size: 10px; line-height: 1.5; white-space: pre-wrap; }
     #scheduleModal .schedule-card { --card-color: 142,89,255; }
     #venuesModal .directory-tools { border-color: rgba(0,240,255,.16); }
@@ -2104,20 +2119,34 @@
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Заметки / описание</label>
             <textarea id="edit-venue-notes" rows="3" placeholder="Вход, парковка, особенности доступа..." style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white; resize: vertical;"></textarea>
         </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Как добраться</label>
+            <textarea id="edit-venue-transit" rows="2" placeholder="Метро, автобус, парковка такси..." style="width:100%;padding:12px;border-radius:8px;background:rgba(9,12,21,.7);border:1px solid var(--glass-border);color:#fff;resize:vertical;"></textarea>
+        </div>
+        <div class="form-grid" style="gap:12px;">
+          <div class="form-group"><label>Парковка / разгрузка</label><textarea id="edit-venue-parking" rows="2"></textarea></div>
+          <div class="form-group"><label>Особенности входа</label><textarea id="edit-venue-entry" rows="2"></textarea></div>
+          <div class="form-group"><label>Питание / Wi‑Fi</label><textarea id="edit-venue-powerwifi" rows="2"></textarea></div>
+          <div class="form-group"><label>QR-зона / ворота</label><input type="text" id="edit-venue-qrzone" placeholder="ZONE-GATE-02"></div>
+        </div>
         <button class="btn" onclick="saveVenueData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить площадку</button>
     </div>
   </div>
 
   <div id="scheduleEditorModal" class="modal">
-    <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-content" style="max-width: 680px;">
         <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="font-size: 18px; color: white;">Редактировать расписание защиты</h3>
+            <h3 style="font-size: 18px; color: white;">Редактировать событие площадки</h3>
             <button class="close-btn" onclick="closeScheduleEditorModal()" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
         </div>
         <input type="hidden" id="edit-schedule-index" value="-1">
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Дата и время</label>
             <input type="text" id="edit-schedule-time" placeholder="23 августа (15:00 - 17:00)" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+        </div>
+        <div class="form-grid" style="gap:12px;margin-bottom:15px;">
+          <div class="form-group"><label>Начало</label><input type="datetime-local" id="edit-schedule-start"></div>
+          <div class="form-group"><label>Окончание</label><input type="datetime-local" id="edit-schedule-end"></div>
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Компетенции</label>
@@ -2130,6 +2159,7 @@
               <option>Коллаборация</option>
               <option>Защита</option>
               <option>Монтаж</option>
+              <option>Демонтаж</option>
               <option>Репетиция</option>
               <option>Другое</option>
             </select>
@@ -2145,6 +2175,14 @@
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Описание / Регламент</label>
             <input type="text" id="edit-schedule-desc" placeholder="Прибытие: 14:30 | Защита кейса" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label>Ответственные</label>
+          <textarea id="edit-schedule-leads" rows="4" placeholder="Роль — ФИО — телефон (каждый с новой строки)"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label>Чек-лист</label>
+          <textarea id="edit-schedule-checklist" rows="5" placeholder="Одна задача на строку: проверить доступ, питание, QR-инвентарь..."></textarea>
         </div>
         <button class="btn" onclick="saveScheduleData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить событие</button>
     </div>
@@ -2304,6 +2342,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=50" defer></script>
+  <script src="app.js?v=52" defer></script>
 </body>
 </html>

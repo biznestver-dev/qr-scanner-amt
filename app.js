@@ -2376,7 +2376,8 @@ function renderVenuesTable() {
             ? `${formatVenueScheduleDate(scheduleMatches[0].time)} — ${formatVenueScheduleDate(lastEvent.time)}`
             : 'Нет дат';
         const statusText = v.status || 'Активна';
-        const inactiveStatus = /закры|неактив|архив|выход/i.test(statusText);
+        const liveStatus = getVenueLiveStatus(scheduleMatches);
+        const inactiveStatus = liveStatus.className === 'ended';
         const card = document.createElement('div');
         card.className = 'venue-card';
         card.innerHTML = `
@@ -2386,7 +2387,7 @@ function renderVenuesTable() {
             </div>
             <div class="venue-status-row">
               <div class="contact-name" style="padding-right:0">${escapeHtml(v.name)}</div>
-              <span class="venue-status ${inactiveStatus ? 'muted' : ''}">${escapeHtml(statusText)}</span>
+              <span class="venue-status ${inactiveStatus ? 'muted' : ''}">${escapeHtml(liveStatus.label || statusText)}</span>
             </div>
             <div class="contact-role">📍 <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener" style="color: var(--am-cyan); text-decoration: none;">${escapeHtml(addressText)}</a></div>
             <div class="contact-info">
@@ -2400,6 +2401,13 @@ function renderVenuesTable() {
             ${scheduleMatches.length ? `<div class="venue-schedule">${scheduleMatches.map(event => renderVenueScheduleItem(event)).join('')}</div>` : `<div class="venue-next">Событий в расписании для этой площадки пока нет</div>`}
             <button type="button" class="add-row-btn venue-add-event" onclick="addScheduleEventForVenue(${originalIndex})">+ Добавить событие</button>
             ${v.notes ? `<div class="venue-notes">📝 ${escapeHtml(v.notes)}</div>` : ''}
+            <div class="venue-info-grid">
+              ${renderVenueInfoBox('Как добраться', v.transit)}
+              ${renderVenueInfoBox('Парковка', v.parking)}
+              ${renderVenueInfoBox('Вход', v.entry)}
+              ${renderVenueInfoBox('Питание / Wi‑Fi', v.powerWifi)}
+              ${v.qrZone ? renderVenueInfoBox('QR-зона', v.qrZone) : ''}
+            </div>
             <div class="contact-quick-actions">
                 <a class="contact-copy-btn" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener">🧭 Маршрут</a>
                 <button type="button" class="contact-copy-btn" onclick="copyDirectoryValue(${escapeHtml(JSON.stringify(v.address || ''))}, 'Адрес')">⧉ Адрес</button>
@@ -2437,16 +2445,61 @@ function renderVenueScheduleItem(event) {
             : `<div class="venue-schedule-manager"><span>${escapeHtml(competence)} · Менеджер не назначен</span></div>`;
     }).join('');
     const scheduleIndex = SCHEDULE_LIST.indexOf(event);
+    const liveStatus = getEventLiveStatus(event);
+    const checklist = Array.isArray(event.checklist) ? event.checklist : [];
     return `<div class="venue-schedule-item">
       <span class="venue-event-type">${escapeHtml(event.type || 'Работа участников')}</span>
+      <span class="venue-event-status ${liveStatus.className}">${liveStatus.label}</span>
       <div class="venue-schedule-time">${escapeHtml(event.time || '')}</div>
       <div><strong>${escapeHtml(event.comp || 'Компетенция')}</strong></div>
       ${managerRows}
+      ${event.leadsText ? `<div class="venue-notes">${escapeHtml(event.leadsText).replace(/\n/g, '<br>')}</div>` : ''}
+      ${checklist.length ? `<div class="venue-checklist">${checklist.map((item, itemIndex) => `<label class="venue-check-item ${item.done ? 'done' : ''}"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleVenueEventChecklist(${scheduleIndex},${itemIndex},this.checked)"><span>${escapeHtml(item.text)}</span></label>`).join('')}</div>` : ''}
       <div class="venue-schedule-actions">
         <button type="button" class="contact-copy-btn" onclick="openScheduleEditorModal(${scheduleIndex})">Изменить</button>
         <button type="button" class="contact-copy-btn" onclick="deleteScheduleFromVenue(${scheduleIndex})">Удалить</button>
       </div>
     </div>`;
+}
+
+function getEventBounds(event) {
+    const start = event.startAt ? new Date(event.startAt) : null;
+    const end = event.endAt ? new Date(event.endAt) : null;
+    if (start && end && !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) return { start, end };
+    const range = getScheduleDateAndRange(event.time, new Date().getFullYear());
+    if (!range) return null;
+    const parts = range.date.split('.').map(Number);
+    const startFallback = new Date(parts[2], parts[1] - 1, parts[0], Math.floor(range.start / 60), range.start % 60);
+    const endFallback = new Date(parts[2], parts[1] - 1, parts[0], Math.floor(range.end / 60), range.end % 60);
+    return { start: startFallback, end: endFallback };
+}
+
+function getEventLiveStatus(event, now = Date.now()) {
+    const bounds = getEventBounds(event);
+    if (!bounds) return { label: 'Скоро', className: 'soon' };
+    if (now < bounds.start.getTime()) return { label: 'Скоро', className: 'soon' };
+    if (now > bounds.end.getTime()) return { label: 'Завершено', className: 'ended' };
+    return { label: 'Активно', className: 'active' };
+}
+
+function getVenueLiveStatus(events) {
+    if (!events.length) return { label: 'Планирование', className: 'soon' };
+    const statuses = events.map(event => getEventLiveStatus(event));
+    if (statuses.some(status => status.className === 'active')) return { label: 'Активна', className: 'active' };
+    if (statuses.every(status => status.className === 'ended')) return { label: 'Завершилась', className: 'ended' };
+    return { label: 'Скоро', className: 'soon' };
+}
+
+function renderVenueInfoBox(label, value) {
+    return value ? `<div class="venue-info-box"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value)}</span></div>` : '';
+}
+
+function toggleVenueEventChecklist(scheduleIndex, itemIndex, done) {
+    const item = SCHEDULE_LIST[scheduleIndex]?.checklist?.[itemIndex];
+    if (!item) return;
+    item.done = done;
+    saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
+    renderVenuesTable();
 }
 
 function parseEventCompetences(value) {
@@ -2519,6 +2572,11 @@ function openVenueEditorModal(idx = -1) {
         document.getElementById('edit-venue-phone').value = formatPhoneNumberStr(v.phone);
         document.getElementById('edit-venue-status').value = v.status;
         document.getElementById('edit-venue-notes').value = v.notes || '';
+        document.getElementById('edit-venue-transit').value = v.transit || '';
+        document.getElementById('edit-venue-parking').value = v.parking || '';
+        document.getElementById('edit-venue-entry').value = v.entry || '';
+        document.getElementById('edit-venue-powerwifi').value = v.powerWifi || '';
+        document.getElementById('edit-venue-qrzone').value = v.qrZone || '';
     } else {
         document.getElementById('edit-venue-name').value = '';
         document.getElementById('edit-venue-address').value = '';
@@ -2526,6 +2584,11 @@ function openVenueEditorModal(idx = -1) {
         document.getElementById('edit-venue-phone').value = '';
         document.getElementById('edit-venue-status').value = 'Активна';
         document.getElementById('edit-venue-notes').value = '';
+        document.getElementById('edit-venue-transit').value = '';
+        document.getElementById('edit-venue-parking').value = '';
+        document.getElementById('edit-venue-entry').value = '';
+        document.getElementById('edit-venue-powerwifi').value = '';
+        document.getElementById('edit-venue-qrzone').value = '';
     }
     document.getElementById('venueEditorModal').style.display = 'flex';
 }
@@ -2539,7 +2602,12 @@ function saveVenueData() {
         manager: document.getElementById('edit-venue-manager').value.trim(),
         phone: document.getElementById('edit-venue-phone').value.trim(),
         status: document.getElementById('edit-venue-status').value.trim(),
-        notes: document.getElementById('edit-venue-notes').value.trim()
+        notes: document.getElementById('edit-venue-notes').value.trim(),
+        transit: document.getElementById('edit-venue-transit').value.trim(),
+        parking: document.getElementById('edit-venue-parking').value.trim(),
+        entry: document.getElementById('edit-venue-entry').value.trim(),
+        powerWifi: document.getElementById('edit-venue-powerwifi').value.trim(),
+        qrZone: document.getElementById('edit-venue-qrzone').value.trim()
     };
     if (!data.name) { alert('Укажите название!'); return; }
     if (idx >= 0) VENUES_LIST[idx] = data; else VENUES_LIST.unshift(data);
@@ -2644,18 +2712,26 @@ function openScheduleEditorModal(idx = -1) {
     if (idx >= 0) {
         const s = SCHEDULE_LIST[idx];
         document.getElementById('edit-schedule-time').value = s.time;
+        document.getElementById('edit-schedule-start').value = s.startAt || '';
+        document.getElementById('edit-schedule-end').value = s.endAt || '';
         document.getElementById('edit-schedule-comp').value = s.comp;
         document.getElementById('edit-schedule-type').value = s.type || 'Работа участников';
         document.getElementById('edit-schedule-participant').value = s.participant;
         document.getElementById('edit-schedule-location').value = s.location;
         document.getElementById('edit-schedule-desc').value = s.desc;
+        document.getElementById('edit-schedule-leads').value = s.leadsText || '';
+        document.getElementById('edit-schedule-checklist').value = (s.checklist || []).map(item => item.text).join('\n');
     } else {
         document.getElementById('edit-schedule-time').value = '';
+        document.getElementById('edit-schedule-start').value = '';
+        document.getElementById('edit-schedule-end').value = '';
         document.getElementById('edit-schedule-comp').value = '';
         document.getElementById('edit-schedule-type').value = 'Работа участников';
         document.getElementById('edit-schedule-participant').value = 'Участники';
         document.getElementById('edit-schedule-location').value = '';
         document.getElementById('edit-schedule-desc').value = '';
+        document.getElementById('edit-schedule-leads').value = '';
+        document.getElementById('edit-schedule-checklist').value = '';
     }
     document.getElementById('scheduleEditorModal').style.display = 'flex';
 }
@@ -2665,18 +2741,49 @@ function saveScheduleData() {
     const idx = parseInt(document.getElementById('edit-schedule-index').value);
     const data = {
         time: document.getElementById('edit-schedule-time').value.trim(),
+        startAt: document.getElementById('edit-schedule-start').value,
+        endAt: document.getElementById('edit-schedule-end').value,
         comp: document.getElementById('edit-schedule-comp').value.trim(),
         type: document.getElementById('edit-schedule-type').value.trim() || 'Работа участников',
         participant: document.getElementById('edit-schedule-participant').value.trim(),
         location: document.getElementById('edit-schedule-location').value.trim(),
-        desc: document.getElementById('edit-schedule-desc').value.trim()
+        desc: document.getElementById('edit-schedule-desc').value.trim(),
+        leadsText: document.getElementById('edit-schedule-leads').value.trim(),
+        checklist: normalizeScheduleChecklist(
+            document.getElementById('edit-schedule-checklist').value,
+            idx >= 0 ? SCHEDULE_LIST[idx]?.checklist : []
+        )
     };
-    if (!data.time || !data.comp) { alert('Заполните поля!'); return; }
+    if (data.startAt && data.endAt && new Date(data.startAt) > new Date(data.endAt)) {
+        alert('Окончание события не может быть раньше начала.');
+        return;
+    }
+    if (!data.time && data.startAt) data.time = formatScheduleRangeText(data.startAt, data.endAt);
+    if (!data.time || !data.comp) { alert('Заполните дату/время и компетенции!'); return; }
     if (idx >= 0) SCHEDULE_LIST[idx] = data; else SCHEDULE_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
     closeScheduleEditorModal();
     renderScheduleTable();
     renderVenuesTable();
+}
+
+function normalizeScheduleChecklist(value, previous = []) {
+    return String(value || '').split('\n').map(text => text.trim()).filter(Boolean).map((text, index) => ({
+        text,
+        done: previous[index]?.text === text ? Boolean(previous[index].done) : false
+    }));
+}
+
+function formatScheduleRangeText(startAt, endAt) {
+    const start = new Date(startAt);
+    const end = endAt ? new Date(endAt) : null;
+    if (Number.isNaN(start.getTime())) return '';
+    const date = start.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    const startTime = start.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const endTime = end && !Number.isNaN(end.getTime())
+        ? end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        : '';
+    return `${date} (${startTime}${endTime ? ` - ${endTime}` : ''})`;
 }
 
 function deleteSchedule(idx) {
