@@ -2146,6 +2146,7 @@
             <input type="text" id="edit-venue-address" placeholder="Москва, ул. ..." oninput="queueVenueMapPreview()" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
             <div class="venue-address-tools">
               <button type="button" class="add-row-btn" onclick="searchVenueAddressByName()">Найти адрес по названию</button>
+              <button type="button" class="add-row-btn" onclick="loadPublicTransportForVenue()">Найти транспорт</button>
             </div>
             <div id="venue-address-status" class="venue-address-status" role="status" aria-live="polite"></div>
             <div id="venue-address-suggestions" class="venue-address-suggestions"></div>
@@ -2390,6 +2391,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=55" defer></script>
+  <script src="app.js?v=57" defer></script>
 </body>
 </html>

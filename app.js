@@ -2736,6 +2736,79 @@ async function searchVenueAddressByName() {
         console.warn('Ошибка поиска адреса площадки', error);
         status.textContent = 'Не удалось выполнить поиск. Введите адрес вручную.';
     }
+
+}
+
+async function loadPublicTransportForVenue() {
+        const addressInput = document.getElementById('edit-venue-address');
+        const transitInput = document.getElementById('edit-venue-transit');
+        const status = document.getElementById('venue-address-status');
+        if (!addressInput?.value.trim()) {
+            showToast('Сначала укажите адрес площадки');
+            return;
+        }
+        if (!navigator.onLine) {
+            showToast('Для поиска транспорта нужен интернет');
+            return;
+        }
+        const lat = addressInput.dataset.latitude;
+        const lon = addressInput.dataset.longitude;
+        let latitude = Number(lat);
+        let longitude = Number(lon);
+        status.textContent = 'Ищем ближайший общественный транспорт…';
+        status.classList.add('visible');
+        try {
+            if (!latitude || !longitude) {
+                const geocodeUrl = new URL('https://nominatim.openstreetmap.org/search');
+                geocodeUrl.search = new URLSearchParams({ q: addressInput.value.trim(), format: 'jsonv2', limit: '1', 'accept-language': 'ru' }).toString();
+                const geocodeResponse = await fetch(geocodeUrl, { headers: { Accept: 'application/json' } });
+                if (!geocodeResponse.ok) throw new Error(`HTTP ${geocodeResponse.status}`);
+                const geocode = await geocodeResponse.json();
+                if (!geocode.length) throw new Error('Адрес не найден');
+                latitude = Number(geocode[0].lat);
+                longitude = Number(geocode[0].lon);
+            }
+            const query = `[out:json];(node(around:1200,${latitude},${longitude})["public_transport"="station"];node(around:1200,${latitude},${longitude})["railway"="station"];node(around:700,${latitude},${longitude})["amenity"="bus_station"];node(around:700,${latitude},${longitude})["highway"="bus_stop"];);out body 12;`;
+            const response = await fetch('https://overpass-api.de/api/interpreter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: `data=${encodeURIComponent(query)}`
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            const stations = (data.elements || [])
+                .map(element => ({
+                    name: element.tags?.name,
+                    kind: element.tags?.subway === 'yes' ? 'Метро' : element.tags?.railway === 'station' ? 'Станция' : 'Остановка',
+                    distance: Math.round(distanceMeters(latitude, longitude, element.lat, element.lon))
+                }))
+                .filter(station => station.name)
+                .sort((a, b) => a.distance - b.distance)
+                .slice(0, 4);
+            if (!stations.length) {
+                status.textContent = 'Ближайшие остановки не найдены. Добавьте описание вручную.';
+                return;
+            }
+            transitInput.value = stations.map(station => `${station.kind} «${station.name}» — около ${station.distance} м`).join('\n');
+            const routeUrl = `https://yandex.ru/maps/?rtext=~${latitude},${longitude}&rtt=mt`;
+            addressInput.dataset.transitUrl = routeUrl;
+            status.textContent = `Найдено остановок: ${stations.length}. Описание добавлено.`;
+            updateActReadiness();
+            showToast('Общественный транспорт добавлен');
+        } catch (error) {
+            console.warn('Ошибка поиска общественного транспорта', error);
+            status.textContent = 'Сервис транспорта временно недоступен. Проверьте вручную.';
+        }
+}
+
+function distanceMeters(lat1, lon1, lat2, lon2) {
+        const toRad = value => value * Math.PI / 180;
+        const radius = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function deleteVenue(idx) {
