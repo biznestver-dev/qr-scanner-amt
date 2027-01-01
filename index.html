@@ -925,6 +925,26 @@
     }
     .modal button:hover { filter: brightness(1.08); }
     .modal .add-row-btn:hover, .modal .export-btn:hover, .modal .select-btn:hover, .modal .return-btn:hover { transform: translateY(-1px); }
+    #venueEditorModal .modal-content, #scheduleEditorModal .modal-content {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+    #venueEditorModal .modal-header, #scheduleEditorModal .modal-header {
+      position: sticky;
+      top: -32px;
+      z-index: 4;
+      padding: 14px 0;
+      margin-top: -14px;
+      background: rgba(11, 17, 31, .96);
+      backdrop-filter: blur(16px);
+    }
+    #venueEditorModal .btn, #scheduleEditorModal .btn {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      box-shadow: 0 -12px 24px rgba(7,10,19,.78);
+    }
     .weather-widget-box { background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
     .cs-logistics-warning { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(255, 170, 0, 0.5); border-radius: 10px; background: rgba(255, 170, 0, 0.1); color: #ffcc66; font-size: 12px; }
     #mobile-call-sheet-view { max-width: 680px; margin: 0 auto; padding: 18px; color: #eef2ff; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -1005,6 +1025,7 @@
 
       .modal { padding: 0; align-items: stretch; overflow-x: hidden; }
       .modal-content { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 14px 12px; overflow-x: hidden; }
+      #venueEditorModal .modal-header, #scheduleEditorModal .modal-header { top: -14px; }
       .modal-header { gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
       .modal-header h3 { font-size: 16px; line-height: 1.25; }
       .modal-header > div:first-child { min-width: 0; flex: 1 1 100%; }
