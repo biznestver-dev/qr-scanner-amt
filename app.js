@@ -316,8 +316,46 @@ function initData() {
         } catch (e) { 
             console.error('Error loading DB from localStorage'); 
         }
+
     }
     
+}
+
+function eventStagesFromLegacy(event) {
+    return [{ type: event.type || 'Работа участников', startAt: event.startAt || '', endAt: event.endAt || '' }];
+}
+
+function renderScheduleStages(stages) {
+    const container = document.getElementById('edit-schedule-stages');
+    if (!container) return;
+    container.replaceChildren();
+    (Array.isArray(stages) ? stages : []).forEach(stage => addScheduleStageRow(stage, false));
+}
+
+function addScheduleStageRow(stage = {}, autoFocus = true) {
+    const container = document.getElementById('edit-schedule-stages');
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'event-stage-row';
+    row.innerHTML = `
+      <select aria-label="Тип этапа">
+        ${['Монтаж','Работа участников','Коллаборация','Защита','Репетиция','Демонтаж','Другое'].map(type => `<option ${type === (stage.type || 'Работа участников') ? 'selected' : ''}>${type}</option>`).join('')}
+      </select>
+      <input type="datetime-local" aria-label="Начало этапа" value="${escapeHtml(stage.startAt || '')}">
+      <input type="datetime-local" aria-label="Окончание этапа" value="${escapeHtml(stage.endAt || '')}">
+      <button type="button" class="delete-btn" aria-label="Удалить этап">✕</button>
+    `;
+    row.querySelector('.delete-btn').addEventListener('click', () => row.remove());
+    container.appendChild(row);
+    if (autoFocus) row.querySelector('input')?.focus();
+}
+
+function collectScheduleStages() {
+    return [...document.querySelectorAll('#edit-schedule-stages .event-stage-row')].map(row => ({
+        type: row.querySelector('select')?.value || 'Работа участников',
+        startAt: row.querySelectorAll('input')[0]?.value || '',
+        endAt: row.querySelectorAll('input')[1]?.value || ''
+    })).filter(stage => stage.startAt || stage.endAt);
 }
 
 async function loadDbFromCloud() {
@@ -2456,6 +2494,7 @@ function renderVenueScheduleItem(event) {
       ${managerRows}
       ${event.leadsText ? `<div class="venue-notes">${escapeHtml(event.leadsText).replace(/\n/g, '<br>')}</div>` : ''}
       ${checklist.length ? `<div class="venue-checklist">${checklist.map((item, itemIndex) => `<label class="venue-check-item ${item.done ? 'done' : ''}"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleVenueEventChecklist(${scheduleIndex},${itemIndex},this.checked)"><span>${escapeHtml(item.text)}</span></label>`).join('')}</div>` : ''}
+      ${renderEventStagesSummary(event)}
       <div class="venue-schedule-actions">
         <button type="button" class="contact-copy-btn" onclick="openScheduleEditorModal(${scheduleIndex})">Изменить</button>
         <button type="button" class="contact-copy-btn" onclick="deleteScheduleFromVenue(${scheduleIndex})">Удалить</button>
@@ -2463,7 +2502,24 @@ function renderVenueScheduleItem(event) {
     </div>`;
 }
 
+function renderEventStagesSummary(event) {
+    const stages = Array.isArray(event.stages) ? event.stages : [];
+    if (!stages.length) return '';
+    return `<div class="event-stage-summary">${stages.map(stage => {
+        const status = getEventLiveStatus({ startAt: stage.startAt, endAt: stage.endAt });
+        const start = stage.startAt ? new Date(stage.startAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+        const end = stage.endAt ? new Date(stage.endAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+        return `<span>• <strong>${escapeHtml(stage.type || 'Этап')}</strong>: ${escapeHtml(start)} — ${escapeHtml(end)} · <b>${status.label}</b></span>`;
+    }).join('')}</div>`;
+}
+
 function getEventBounds(event) {
+    const stages = Array.isArray(event.stages) ? event.stages.filter(stage => stage.startAt || stage.endAt) : [];
+    if (stages.length) {
+        const starts = stages.map(stage => new Date(stage.startAt || stage.endAt).getTime()).filter(Number.isFinite);
+        const ends = stages.map(stage => new Date(stage.endAt || stage.startAt).getTime()).filter(Number.isFinite);
+        if (starts.length && ends.length) return { start: new Date(Math.min(...starts)), end: new Date(Math.max(...ends)) };
+    }
     const start = event.startAt ? new Date(event.startAt) : null;
     const end = event.endAt ? new Date(event.endAt) : null;
     if (start && end && !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) return { start, end };
@@ -2917,6 +2973,7 @@ function openScheduleEditorModal(idx = -1) {
         document.getElementById('edit-schedule-desc').value = s.desc;
         document.getElementById('edit-schedule-leads').value = s.leadsText || '';
         document.getElementById('edit-schedule-checklist').value = (s.checklist || []).map(item => item.text).join('\n');
+        renderScheduleStages(s.stages || eventStagesFromLegacy(s));
     } else {
         document.getElementById('edit-schedule-time').value = '';
         document.getElementById('edit-schedule-start').value = '';
@@ -2928,6 +2985,7 @@ function openScheduleEditorModal(idx = -1) {
         document.getElementById('edit-schedule-desc').value = '';
         document.getElementById('edit-schedule-leads').value = '';
         document.getElementById('edit-schedule-checklist').value = '';
+        renderScheduleStages([{ type: 'Работа участников', startAt: '', endAt: '' }]);
     }
     document.getElementById('scheduleEditorModal').style.display = 'flex';
 }
@@ -2948,8 +3006,13 @@ function saveScheduleData() {
         checklist: normalizeScheduleChecklist(
             document.getElementById('edit-schedule-checklist').value,
             idx >= 0 ? SCHEDULE_LIST[idx]?.checklist : []
-        )
+        ),
+        stages: collectScheduleStages()
     };
+    if (data.stages.some(stage => stage.startAt && stage.endAt && new Date(stage.startAt) > new Date(stage.endAt))) {
+        alert('Окончание этапа не может быть раньше его начала.');
+        return;
+    }
     if (data.startAt && data.endAt && new Date(data.startAt) > new Date(data.endAt)) {
         alert('Окончание события не может быть раньше начала.');
         return;
