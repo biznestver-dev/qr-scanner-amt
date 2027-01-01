@@ -778,6 +778,7 @@
     .venue-schedule-time { color: #d8c9ff; font-weight: 800; }
     .venue-schedule-manager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--text-secondary); }
     .venue-schedule-manager a { color: var(--am-cyan); text-decoration: none; white-space: nowrap; }
+    .venue-event-type { display: inline-flex; margin-bottom: 4px; padding: 3px 6px; border-radius: 6px; background: rgba(0,240,255,.08); color: var(--am-cyan); font-size: 8px; font-weight: 800; text-transform: uppercase; }
     .venue-schedule-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 7px; }
     .venue-add-event { width: 100%; margin-top: 2px; justify-content: center; }
     .venue-notes { color: var(--text-secondary); font-size: 10px; line-height: 1.5; white-space: pre-wrap; }
@@ -2119,8 +2120,19 @@
             <input type="text" id="edit-schedule-time" placeholder="23 августа (15:00 - 17:00)" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Компетенция</label>
-            <input type="text" id="edit-schedule-comp" placeholder="Например: Художник-аниматор" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+            <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Компетенции</label>
+            <textarea id="edit-schedule-comp" rows="3" placeholder="Одна или несколько компетенций — через запятую или с новой строки" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white; resize: vertical;"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Тип события</label>
+            <select id="edit-schedule-type" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+              <option>Работа участников</option>
+              <option>Коллаборация</option>
+              <option>Защита</option>
+              <option>Монтаж</option>
+              <option>Репетиция</option>
+              <option>Другое</option>
+            </select>
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Участники</label>
@@ -2134,7 +2146,7 @@
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Описание / Регламент</label>
             <input type="text" id="edit-schedule-desc" placeholder="Прибытие: 14:30 | Защита кейса" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
         </div>
-        <button class="btn" onclick="saveScheduleData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить защиту</button>
+        <button class="btn" onclick="saveScheduleData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить событие</button>
     </div>
   </div>
 
@@ -2292,6 +2304,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=49" defer></script>
+  <script src="app.js?v=50" defer></script>
 </body>
 </html>

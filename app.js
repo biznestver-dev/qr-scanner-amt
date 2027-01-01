@@ -2429,20 +2429,31 @@ function findChampManagerForCompetence(competence) {
 }
 
 function renderVenueScheduleItem(event) {
-    const manager = findChampManagerForCompetence(event.comp);
+    const competences = parseEventCompetences(event.comp);
+    const managerRows = competences.map(competence => {
+        const manager = findChampManagerForCompetence(competence);
+        return manager
+            ? `<div class="venue-schedule-manager"><span>${escapeHtml(competence)} · ${escapeHtml(manager.name)}</span><a href="tel:${escapeHtml(manager.phone)}">${escapeHtml(formatPhoneNumberStr(manager.phone))}</a></div>`
+            : `<div class="venue-schedule-manager"><span>${escapeHtml(competence)} · Менеджер не назначен</span></div>`;
+    }).join('');
     const scheduleIndex = SCHEDULE_LIST.indexOf(event);
-    const managerHtml = manager
-        ? `<span>${escapeHtml(manager.name)}</span><a href="tel:${escapeHtml(manager.phone)}">${escapeHtml(formatPhoneNumberStr(manager.phone))}</a>`
-        : '<span>Менеджер не назначен</span>';
     return `<div class="venue-schedule-item">
+      <span class="venue-event-type">${escapeHtml(event.type || 'Работа участников')}</span>
       <div class="venue-schedule-time">${escapeHtml(event.time || '')}</div>
       <div><strong>${escapeHtml(event.comp || 'Компетенция')}</strong></div>
-      <div class="venue-schedule-manager">${managerHtml}</div>
+      ${managerRows}
       <div class="venue-schedule-actions">
         <button type="button" class="contact-copy-btn" onclick="openScheduleEditorModal(${scheduleIndex})">Изменить</button>
         <button type="button" class="contact-copy-btn" onclick="deleteScheduleFromVenue(${scheduleIndex})">Удалить</button>
       </div>
     </div>`;
+}
+
+function parseEventCompetences(value) {
+    return String(value || '')
+        .split(/[,;\n]+/)
+        .map(item => item.trim())
+        .filter(Boolean);
 }
 
 function addScheduleEventForVenue(venueIndex) {
@@ -2634,12 +2645,14 @@ function openScheduleEditorModal(idx = -1) {
         const s = SCHEDULE_LIST[idx];
         document.getElementById('edit-schedule-time').value = s.time;
         document.getElementById('edit-schedule-comp').value = s.comp;
+        document.getElementById('edit-schedule-type').value = s.type || 'Работа участников';
         document.getElementById('edit-schedule-participant').value = s.participant;
         document.getElementById('edit-schedule-location').value = s.location;
         document.getElementById('edit-schedule-desc').value = s.desc;
     } else {
         document.getElementById('edit-schedule-time').value = '';
         document.getElementById('edit-schedule-comp').value = '';
+        document.getElementById('edit-schedule-type').value = 'Работа участников';
         document.getElementById('edit-schedule-participant').value = 'Участники';
         document.getElementById('edit-schedule-location').value = '';
         document.getElementById('edit-schedule-desc').value = '';
@@ -2653,6 +2666,7 @@ function saveScheduleData() {
     const data = {
         time: document.getElementById('edit-schedule-time').value.trim(),
         comp: document.getElementById('edit-schedule-comp').value.trim(),
+        type: document.getElementById('edit-schedule-type').value.trim() || 'Работа участников',
         participant: document.getElementById('edit-schedule-participant').value.trim(),
         location: document.getElementById('edit-schedule-location').value.trim(),
         desc: document.getElementById('edit-schedule-desc').value.trim()
