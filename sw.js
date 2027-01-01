@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qr-scanner-am-v66';
+const CACHE_NAME = 'qr-scanner-am-v69';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,6 +20,10 @@ const APP_SHELL = [
   './assets/icons/new-set/venues.png',
   './assets/icons/new-set/schedule.png',
   './assets/icons/new-set/support.png',
+  './assets/icons/new-set/juniors.png',
+  './assets/icons/new-set/regions.png',
+  './assets/icons/new-set/open.png',
+  './assets/icons/new-set/team.png',
   './manifest.webmanifest',
   './icon-192.svg',
   './icon-512.svg',

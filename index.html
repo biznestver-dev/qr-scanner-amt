@@ -403,6 +403,10 @@
     .neon-card.card-champ { --card-color: 255, 170, 0; }
     .neon-card.card-callsheet { --card-color: 142, 89, 255; }
     .neon-card.card-contacts { --card-color: 255, 0, 67; }
+    .neon-card.card-regions { --card-color: 0, 240, 255; }
+    .neon-card.card-team { --card-color: 255, 0, 67; }
+    .neon-card.category-tile { cursor: default; }
+    .neon-card.category-tile::after { content: none; }
     .neon-card:hover {
       border-color: rgba(var(--card-color), 0.65);
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 30px rgba(var(--card-color), 0.2);
@@ -446,7 +450,20 @@
       transform: rotate(-4deg);
       opacity: 0.9;
     }
-    .neon-card-icon::after { content: none; }
+    .neon-card-icon::after {
+      content: '✦';
+      position: absolute;
+      top: -8px;
+      right: 4px;
+      z-index: 2;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      text-shadow: 0 0 7px rgba(var(--card-color), 1), 0 0 16px rgba(var(--card-color), .7);
+      transform-origin: center;
+      animation: icon-spark 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
     .neon-card-icon.icon-art {
       overflow: visible;
       border-color: rgba(var(--card-color), 0.28);
@@ -477,6 +494,13 @@
     .icon-art-venues { --icon-art: url('./assets/icons/new-set/venues.png'); }
     .icon-art-schedule { --icon-art: url('./assets/icons/new-set/schedule.png'); }
     .icon-art-managers { --icon-art: url('./assets/icons/new-set/support.png'); }
+    .icon-art-juniors { --icon-art: url('./assets/icons/new-set/juniors.png'); }
+    .icon-art-regions { --icon-art: url('./assets/icons/new-set/regions.png'); }
+    .icon-art-open { --icon-art: url('./assets/icons/new-set/open.png'); }
+    .icon-art-team { --icon-art: url('./assets/icons/new-set/team.png'); }
+    .neon-card-icon.icon-art-regions::before { background-size: 112% 112%; }
+    .neon-card-icon.icon-art-open::before { background-size: 109% 109%; }
+    .neon-card-icon.icon-art-team::before { background-size: 104% 104%; }
     .neon-card-icon svg {
       width: 32px; height: 32px;
       overflow: visible;
@@ -550,6 +574,10 @@
     @keyframes section-arrive {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes icon-spark {
+      0%, 100% { opacity: .55; transform: scale(.88); }
+      50% { opacity: 1; transform: scale(1.08); }
     }
     @keyframes accent-flow {
       0%, 100% {
@@ -1312,9 +1340,33 @@
                 <path fill="none" stroke="#fff4b2" stroke-width="1.2" d="M12 7h16M15 34h10"/>
               </svg>
             </span>
-            <span class="neon-card-title">Основной чемпионат</span>
+            <span class="neon-card-title">Основная возрастная категория</span>
             <span class="neon-card-desc">Управление площадками, локациями и координация соревновательных дней</span>
           </button>
+
+          <article class="neon-card category-tile card-champ">
+            <span class="neon-card-icon icon-art icon-art-juniors" aria-hidden="true"></span>
+            <span class="neon-card-title">Юниоры</span>
+            <span class="neon-card-desc">Соревнования в возрастной категории «Юниоры»</span>
+          </article>
+
+          <article class="neon-card category-tile card-regions">
+            <span class="neon-card-icon icon-art icon-art-regions" aria-hidden="true"></span>
+            <span class="neon-card-title">АртМастерс Регионы</span>
+            <span class="neon-card-desc">Региональные соревнования и мероприятия</span>
+          </article>
+
+          <article class="neon-card category-tile card-callsheet">
+            <span class="neon-card-icon icon-art icon-art-open" aria-hidden="true"></span>
+            <span class="neon-card-title">ARTMASTERS OPEN</span>
+            <span class="neon-card-desc">Международные командные соревнования</span>
+          </article>
+
+          <article class="neon-card category-tile card-team">
+            <span class="neon-card-icon icon-art icon-art-team" aria-hidden="true"></span>
+            <span class="neon-card-title">Командные соревнования</span>
+            <span class="neon-card-desc">Соревнования в командном формате</span>
+          </article>
 
           <button type="button" class="neon-card card-callsheet" onclick="openCallSheetModalFromMenu()">
             <span class="neon-card-icon icon-art icon-art-callsheet" aria-hidden="true">
@@ -1384,7 +1436,7 @@
       </div>
     </div>
 
-    <!-- СЕКЦИЯ: ОСНОВНОЙ ЧЕМПИОНАТ -->
+    <!-- СЕКЦИЯ: ОСНОВНАЯ ВОЗРАСТНАЯ КАТЕГОРИЯ -->
     <div id="section-main-champ" class="app-section">
       <div class="back-menu-bar">
         <button class="back-menu-btn" onclick="switchAppSection('section-main-menu')">← Назад в меню</button>
@@ -1392,7 +1444,7 @@
 
       <div class="main-menu-view">
         <div class="menu-hero">
-          <h3>Основной чемпионат</h3>
+          <h3>Основная возрастная категория</h3>
           <p>Единый справочник локаций, расписания и оперативной связи</p>
         </div>
 
