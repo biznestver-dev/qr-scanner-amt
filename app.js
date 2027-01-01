@@ -2662,6 +2662,7 @@ function openVenueEditorModal(idx = -1) {
         document.getElementById('edit-venue-qrzone').value = '';
     }
     updateVenueMapPreview();
+    renderVenueDraftEvents(idx >= 0 ? getScheduleMatchesForVenue(VENUES_LIST[idx]) : []);
     document.getElementById('venueEditorModal').style.display = 'flex';
 }
 function closeVenueEditorModal() { document.getElementById('venueEditorModal').style.display = 'none'; }
@@ -2690,7 +2691,105 @@ function saveVenueData() {
     if (!data.name) { alert('Укажите название!'); return; }
     if (idx >= 0) VENUES_LIST[idx] = data; else VENUES_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.VENUES, VENUES_LIST);
+    try {
+        saveVenueDraftEvents(data, idx < 0);
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
     closeVenueEditorModal(); renderVenuesTable();
+}
+
+function getScheduleMatchesForVenue(venue) {
+    if (!venue) return [];
+    const venueName = String(venue.name || '').toLocaleLowerCase('ru');
+    const address = String(venue.address || '').toLocaleLowerCase('ru');
+    return SCHEDULE_LIST.filter(event => {
+        const location = String(event.location || '').toLocaleLowerCase('ru');
+        return location.includes(venueName) || (address && location.includes(address));
+    });
+}
+
+function renderVenueDraftEvents(events) {
+    const container = document.getElementById('venue-draft-events');
+    if (!container) return;
+    container.replaceChildren();
+    (Array.isArray(events) ? events : []).forEach(event => {
+        if (!event.id) {
+            event.id = `schedule-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+            saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
+        }
+        addVenueDraftEvent(event);
+    });
+    if (!events.length) addVenueDraftEvent({ type: 'Работа участников' }, false);
+}
+
+function addVenueDraftEvent(event = {}, focus = true) {
+    const container = document.getElementById('venue-draft-events');
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'cs-section';
+    row.style.margin = '0';
+    row.dataset.eventId = event.id || '';
+    row.innerHTML = `
+      <div class="form-grid" style="gap:8px;">
+        <div class="form-group"><label>Тип события</label><select class="venue-draft-type">${['Работа участников','Коллаборация','Защита','Монтаж','Демонтаж','Репетиция','Другое'].map(type=>`<option ${type === (event.type || 'Работа участников') ? 'selected' : ''}>${type}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Компетенции</label><input type="text" class="venue-draft-comp" value="${escapeHtml(event.comp || '')}" placeholder="Через запятую"></div>
+        <div class="form-group"><label>Начало</label><input type="datetime-local" class="venue-draft-start" value="${escapeHtml(event.startAt || '')}"></div>
+        <div class="form-group"><label>Окончание</label><input type="datetime-local" class="venue-draft-end" value="${escapeHtml(event.endAt || '')}"></div>
+        <div class="form-group full-width"><label>Участники</label><input type="text" class="venue-draft-participant" value="${escapeHtml(event.participant || 'Участники')}"></div>
+        <div class="form-group full-width"><label>Ответственные: роль — ФИО — телефон</label><textarea class="venue-draft-leads" rows="2">${escapeHtml(event.leadsText || '')}</textarea></div>
+        <div class="form-group full-width"><label>Чек-лист: одна задача на строку</label><textarea class="venue-draft-checklist" rows="3">${escapeHtml((event.checklist || []).map(item => item.text).join('\n'))}</textarea></div>
+      </div>
+      <button type="button" class="delete-btn" style="align-self:flex-end;margin-top:8px;">Удалить событие</button>
+    `;
+    row.querySelector('.delete-btn').addEventListener('click', () => row.remove());
+    container.appendChild(row);
+    if (focus) row.querySelector('select')?.focus();
+}
+
+function saveVenueDraftEvents(venue, isNewVenue) {
+    const rows = [...document.querySelectorAll('#venue-draft-events > .cs-section')];
+    const existing = getScheduleMatchesForVenue(venue);
+    const retainedIds = new Set();
+    rows.forEach(row => {
+        const comp = row.querySelector('.venue-draft-comp')?.value.trim();
+        const startAt = row.querySelector('.venue-draft-start')?.value || '';
+        const endAt = row.querySelector('.venue-draft-end')?.value || '';
+        if (!comp && !startAt && !endAt) return;
+        const startDate = new Date(startAt);
+        const endDate = new Date(endAt);
+        if (startAt && endAt && startDate > endDate) {
+            throw new Error('Окончание события не может быть раньше начала.');
+        }
+        const id = row.dataset.eventId;
+        if (id) retainedIds.add(id);
+        const data = {
+            id: id || `schedule-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+            time: formatScheduleRangeText(startAt, endAt),
+            comp,
+            type: row.querySelector('.venue-draft-type')?.value || 'Работа участников',
+            participant: row.querySelector('.venue-draft-participant')?.value.trim() || 'Участники',
+            location: [venue.name, venue.address].filter(Boolean).join(', '),
+            desc: 'Создано из карточки площадки',
+            startAt,
+            endAt,
+            leadsText: row.querySelector('.venue-draft-leads')?.value.trim() || '',
+            checklist: normalizeScheduleChecklist(row.querySelector('.venue-draft-checklist')?.value, []),
+            stages: startAt || endAt ? [{ type: row.querySelector('.venue-draft-type')?.value || 'Работа участников', startAt, endAt }] : []
+        };
+        const existingIndex = SCHEDULE_LIST.findIndex(event => event.id === id);
+        if (existingIndex >= 0) SCHEDULE_LIST[existingIndex] = data;
+        else SCHEDULE_LIST.unshift(data);
+    });
+    if (!isNewVenue) {
+        existing.forEach(event => {
+            if (event.id && !retainedIds.has(event.id)) {
+                SCHEDULE_LIST = SCHEDULE_LIST.filter(item => item.id !== event.id);
+            }
+        });
+    }
+    saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
 }
 
 function getVenueMapQuery(name, address) {

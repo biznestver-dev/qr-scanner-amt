@@ -2185,7 +2185,11 @@
           <div class="form-group"><label>Питание / Wi‑Fi</label><textarea id="edit-venue-powerwifi" rows="2"></textarea></div>
           <div class="form-group"><label>QR-зона / ворота</label><input type="text" id="edit-venue-qrzone" placeholder="ZONE-GATE-02"></div>
         </div>
-        <button class="btn" onclick="saveVenueData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить площадку</button>
+        <div class="cs-section" style="margin-top:18px;">
+          <div class="cs-section-title">События площадки <button type="button" class="add-row-btn" onclick="addVenueDraftEvent()">+ Добавить событие</button></div>
+          <div id="venue-draft-events" class="event-stages-editor"></div>
+        </div>
+        <button class="btn" onclick="saveVenueData()" style="width: 100%; background: var(--am-magenta); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;">Сохранить площадку и события</button>
     </div>
   </div>
 
@@ -2403,6 +2407,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=59" defer></script>
+  <script src="app.js?v=60" defer></script>
 </body>
 </html>
