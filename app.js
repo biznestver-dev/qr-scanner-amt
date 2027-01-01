@@ -2398,6 +2398,7 @@ function renderVenuesTable() {
               <div class="venue-metric"><strong style="font-size:11px">${escapeHtml(scheduleRange)}</strong><span>Период защит</span></div>
             </div>
             ${scheduleMatches.length ? `<div class="venue-schedule">${scheduleMatches.map(event => renderVenueScheduleItem(event)).join('')}</div>` : `<div class="venue-next">Событий в расписании для этой площадки пока нет</div>`}
+            <button type="button" class="add-row-btn venue-add-event" onclick="addScheduleEventForVenue(${originalIndex})">+ Добавить событие</button>
             ${v.notes ? `<div class="venue-notes">📝 ${escapeHtml(v.notes)}</div>` : ''}
             <div class="contact-quick-actions">
                 <a class="contact-copy-btn" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener">🧭 Маршрут</a>
@@ -2429,6 +2430,7 @@ function findChampManagerForCompetence(competence) {
 
 function renderVenueScheduleItem(event) {
     const manager = findChampManagerForCompetence(event.comp);
+    const scheduleIndex = SCHEDULE_LIST.indexOf(event);
     const managerHtml = manager
         ? `<span>${escapeHtml(manager.name)}</span><a href="tel:${escapeHtml(manager.phone)}">${escapeHtml(formatPhoneNumberStr(manager.phone))}</a>`
         : '<span>Менеджер не назначен</span>';
@@ -2436,7 +2438,24 @@ function renderVenueScheduleItem(event) {
       <div class="venue-schedule-time">${escapeHtml(event.time || '')}</div>
       <div><strong>${escapeHtml(event.comp || 'Компетенция')}</strong></div>
       <div class="venue-schedule-manager">${managerHtml}</div>
+      <div class="venue-schedule-actions">
+        <button type="button" class="contact-copy-btn" onclick="openScheduleEditorModal(${scheduleIndex})">Изменить</button>
+        <button type="button" class="contact-copy-btn" onclick="deleteScheduleFromVenue(${scheduleIndex})">Удалить</button>
+      </div>
     </div>`;
+}
+
+function addScheduleEventForVenue(venueIndex) {
+    const venue = VENUES_LIST[venueIndex];
+    if (!venue) return;
+    openScheduleEditorModal(-1);
+    document.getElementById('edit-schedule-location').value = [venue.name, venue.address].filter(Boolean).join(', ');
+}
+
+function deleteScheduleFromVenue(index) {
+    if (index < 0 || !SCHEDULE_LIST[index]) return;
+    deleteSchedule(index);
+    renderVenuesTable();
 }
 
 async function copyDirectoryValue(value, label) {
@@ -2641,7 +2660,9 @@ function saveScheduleData() {
     if (!data.time || !data.comp) { alert('Заполните поля!'); return; }
     if (idx >= 0) SCHEDULE_LIST[idx] = data; else SCHEDULE_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
-    closeScheduleEditorModal(); renderScheduleTable();
+    closeScheduleEditorModal();
+    renderScheduleTable();
+    renderVenuesTable();
 }
 
 function deleteSchedule(idx) {
@@ -2649,6 +2670,7 @@ function deleteSchedule(idx) {
         SCHEDULE_LIST.splice(idx, 1);
         saveToStore(APP_STORAGE_KEYS.SCHEDULE, SCHEDULE_LIST);
         renderScheduleTable();
+        renderVenuesTable();
     }
 }
 
