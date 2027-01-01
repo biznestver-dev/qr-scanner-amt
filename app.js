@@ -2357,7 +2357,7 @@ function renderVenuesTable() {
 
     filtered.forEach(({ v, originalIndex }) => {
         const addressText = v.address || '—';
-        const mapsUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(v.name + ', ' + addressText)}`;
+        const mapsUrl = v.mapUrl || `https://yandex.ru/maps/?text=${encodeURIComponent(v.name + ', ' + addressText)}`;
         const scheduleMatches = SCHEDULE_LIST.filter(item => {
             const venueText = `${v.name || ''} ${v.address || ''}`.toLocaleLowerCase('ru');
             const scheduleText = `${item.location || ''}`.toLocaleLowerCase('ru');
@@ -2564,6 +2564,20 @@ function showToast(message) {
 }
 
 function openVenueEditorModal(idx = -1) {
+    const suggestions = document.getElementById('venue-address-suggestions');
+    const status = document.getElementById('venue-address-status');
+    suggestions?.replaceChildren();
+    suggestions?.classList.remove('visible');
+    if (status) {
+        status.textContent = '';
+        status.classList.remove('visible');
+    }
+    const addressInput = document.getElementById('edit-venue-address');
+    if (addressInput) {
+        delete addressInput.dataset.mapUrl;
+        delete addressInput.dataset.latitude;
+        delete addressInput.dataset.longitude;
+    }
     document.getElementById('edit-venue-index').value = idx;
     if (idx >= 0) {
         const v = VENUES_LIST[idx];
@@ -2611,6 +2625,12 @@ function saveVenueData() {
         powerWifi: document.getElementById('edit-venue-powerwifi').value.trim(),
         qrZone: document.getElementById('edit-venue-qrzone').value.trim()
     };
+    const previous = idx >= 0 ? VENUES_LIST[idx] : null;
+    const addressInput = document.getElementById('edit-venue-address');
+    const addressUnchanged = previous && previous.address === data.address;
+    data.mapUrl = addressInput.dataset.mapUrl || (addressUnchanged ? previous?.mapUrl || '' : '');
+    data.latitude = addressInput.dataset.latitude || (addressUnchanged ? previous?.latitude || '' : '');
+    data.longitude = addressInput.dataset.longitude || (addressUnchanged ? previous?.longitude || '' : '');
     if (!data.name) { alert('Укажите название!'); return; }
     if (idx >= 0) VENUES_LIST[idx] = data; else VENUES_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.VENUES, VENUES_LIST);
@@ -2645,8 +2665,77 @@ function updateVenueMapPreview() {
 }
 
 function queueVenueMapPreview() {
+    const address = document.getElementById('edit-venue-address');
+    if (address) {
+        delete address.dataset.mapUrl;
+        delete address.dataset.latitude;
+        delete address.dataset.longitude;
+    }
     clearTimeout(queueVenueMapPreview.timer);
     queueVenueMapPreview.timer = setTimeout(updateVenueMapPreview, 500);
+}
+
+async function searchVenueAddressByName() {
+    const name = document.getElementById('edit-venue-name')?.value.trim();
+    const status = document.getElementById('venue-address-status');
+    const suggestions = document.getElementById('venue-address-suggestions');
+    if (!name || name.length < 3) {
+        showToast('Введите название площадки');
+        document.getElementById('edit-venue-name')?.focus();
+        return;
+    }
+    if (!navigator.onLine) {
+        showToast('Для поиска адреса нужен интернет');
+        return;
+    }
+    status.textContent = 'Ищем адрес…';
+    status.classList.add('visible');
+    suggestions.replaceChildren();
+    suggestions.classList.remove('visible');
+    try {
+        const url = new URL('https://nominatim.openstreetmap.org/search');
+        url.search = new URLSearchParams({
+            q: name,
+            format: 'jsonv2',
+            addressdetails: '1',
+            limit: '5',
+            'accept-language': 'ru'
+        }).toString();
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const results = await response.json();
+        if (!Array.isArray(results) || results.length === 0) {
+            status.textContent = 'Адрес не найден. Уточните название или город.';
+            return;
+        }
+        results.forEach(result => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'venue-address-suggestion';
+            button.textContent = result.display_name;
+            button.addEventListener('click', () => {
+                document.getElementById('edit-venue-address').value = result.display_name;
+                const index = Number(document.getElementById('edit-venue-index').value);
+                const mapData = {
+                    mapUrl: `https://yandex.ru/maps/?ll=${encodeURIComponent(`${result.lon},${result.lat}`)}&z=17&text=${encodeURIComponent(result.display_name)}`,
+                    latitude: result.lat,
+                    longitude: result.lon
+                };
+                document.getElementById('edit-venue-address').dataset.mapUrl = mapData.mapUrl;
+                document.getElementById('edit-venue-address').dataset.latitude = mapData.latitude;
+                document.getElementById('edit-venue-address').dataset.longitude = mapData.longitude;
+                updateVenueMapPreview();
+                status.textContent = 'Адрес выбран';
+                suggestions.classList.remove('visible');
+            });
+            suggestions.appendChild(button);
+        });
+        status.textContent = `Найдено адресов: ${results.length}`;
+        suggestions.classList.add('visible');
+    } catch (error) {
+        console.warn('Ошибка поиска адреса площадки', error);
+        status.textContent = 'Не удалось выполнить поиск. Введите адрес вручную.';
+    }
 }
 
 function deleteVenue(idx) {
