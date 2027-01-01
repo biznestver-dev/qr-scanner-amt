@@ -802,6 +802,11 @@
     .venue-info-box { padding: 9px 10px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(4,7,14,.35); }
     .venue-info-box strong { display: block; color: #cbd5e1; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
     .venue-info-box span { display: block; margin-top: 3px; color: var(--text-secondary); font-size: 10px; line-height: 1.4; }
+    .venue-map-preview { position: relative; height: 150px; margin-top: 4px; overflow: hidden; border: 1px solid rgba(0,240,255,.16); border-radius: 13px; background: rgba(4,7,14,.65); }
+    .venue-map-preview iframe { width: 100%; height: 100%; border: 0; filter: saturate(.85) contrast(1.05) hue-rotate(2deg); }
+    .venue-map-preview a { position: absolute; right: 8px; bottom: 8px; padding: 6px 8px; border: 1px solid rgba(0,240,255,.35); border-radius: 8px; background: rgba(7,11,20,.92); color: var(--am-cyan); font-size: 9px; font-weight: 800; text-decoration: none; }
+    .venue-map-editor { height: 190px; margin-top: 9px; overflow: hidden; border: 1px solid rgba(0,240,255,.16); border-radius: 13px; background: rgba(4,7,14,.65); }
+    .venue-map-editor iframe { width: 100%; height: 100%; border: 0; }
     @media (max-width: 768px) { .venue-info-grid { grid-template-columns: 1fr; } }
     .venue-notes { color: var(--text-secondary); font-size: 10px; line-height: 1.5; white-space: pre-wrap; }
     #scheduleModal .schedule-card { --card-color: 142,89,255; }
@@ -2108,7 +2113,8 @@
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Адрес / Локация</label>
-            <input type="text" id="edit-venue-address" placeholder="Москва, ул. ..." style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+            <input type="text" id="edit-venue-address" placeholder="Москва, ул. ..." oninput="queueVenueMapPreview()" style="width: 100%; padding: 12px; background: rgba(9, 12, 21, 0.7); border: 1px solid var(--glass-border); border-radius: 8px; color: white;">
+            <div id="venue-map-editor" class="venue-map-editor" hidden></div>
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-secondary);">Ответственный менеджер</label>
@@ -2349,6 +2355,6 @@
   </nav>
 
   <script src="equipment.js"></script>
-  <script src="app.js?v=53" defer></script>
+  <script src="app.js?v=54" defer></script>
 </body>
 </html>

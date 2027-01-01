@@ -2390,6 +2390,7 @@ function renderVenuesTable() {
               <span class="venue-status ${inactiveStatus ? 'muted' : ''}">${escapeHtml(liveStatus.label || statusText)}</span>
             </div>
             <div class="contact-role">📍 <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener" style="color: var(--am-cyan); text-decoration: none;">${escapeHtml(addressText)}</a></div>
+            ${v.address ? `<div class="venue-map-preview"><iframe loading="lazy" title="Карта: ${escapeHtml(v.name)}" src="${escapeHtml(getVenueMapEmbedUrl(v.name, v.address))}"></iframe><a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener">Открыть карту</a></div>` : ''}
             <div class="contact-info">
                 <div>👤 <b>Ответственный:</b> ${escapeHtml(v.manager || '—')}</div>
                 ${v.phone ? `<div>📞 <a href="tel:${escapeHtml(v.phone)}">${escapeHtml(formatPhoneNumberStr(v.phone))}</a></div>` : ''}
@@ -2590,6 +2591,7 @@ function openVenueEditorModal(idx = -1) {
         document.getElementById('edit-venue-powerwifi').value = '';
         document.getElementById('edit-venue-qrzone').value = '';
     }
+    updateVenueMapPreview();
     document.getElementById('venueEditorModal').style.display = 'flex';
 }
 function closeVenueEditorModal() { document.getElementById('venueEditorModal').style.display = 'none'; }
@@ -2613,6 +2615,38 @@ function saveVenueData() {
     if (idx >= 0) VENUES_LIST[idx] = data; else VENUES_LIST.unshift(data);
     saveToStore(APP_STORAGE_KEYS.VENUES, VENUES_LIST);
     closeVenueEditorModal(); renderVenuesTable();
+}
+
+function getVenueMapQuery(name, address) {
+    return [name, address].filter(Boolean).join(', ').trim();
+}
+
+function getVenueMapEmbedUrl(name, address) {
+    return `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(getVenueMapQuery(name, address))}&z=16`;
+}
+
+function updateVenueMapPreview() {
+    const preview = document.getElementById('venue-map-editor');
+    const name = document.getElementById('edit-venue-name')?.value.trim() || '';
+    const address = document.getElementById('edit-venue-address')?.value.trim() || '';
+    if (!preview) return;
+    if (address.length < 3) {
+        preview.hidden = true;
+        preview.replaceChildren();
+        return;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.title = `Карта: ${getVenueMapQuery(name, address)}`;
+    iframe.src = getVenueMapEmbedUrl(name, address);
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'no-referrer-when-downgrade';
+    preview.replaceChildren(iframe);
+    preview.hidden = false;
+}
+
+function queueVenueMapPreview() {
+    clearTimeout(queueVenueMapPreview.timer);
+    queueVenueMapPreview.timer = setTimeout(updateVenueMapPreview, 500);
 }
 
 function deleteVenue(idx) {
