@@ -407,6 +407,14 @@
     .neon-card.card-team { --card-color: 255, 0, 67; }
     .neon-card.category-tile { cursor: default; }
     .neon-card.category-tile::after { content: none; }
+    #section-main-menu .neon-cards-grid > :nth-child(1) { --card-color: 0, 240, 255; }
+    #section-main-menu .neon-cards-grid > :nth-child(2) { --card-color: 255, 170, 0; }
+    #section-main-menu .neon-cards-grid > :nth-child(3) { --card-color: 255, 64, 150; }
+    #section-main-menu .neon-cards-grid > :nth-child(4) { --card-color: 0, 210, 160; }
+    #section-main-menu .neon-cards-grid > :nth-child(5) { --card-color: 142, 89, 255; }
+    #section-main-menu .neon-cards-grid > :nth-child(6) { --card-color: 72, 150, 255; }
+    #section-main-menu .neon-cards-grid > :nth-child(7) { --card-color: 255, 111, 40; }
+    #section-main-menu .neon-cards-grid > :nth-child(8) { --card-color: 255, 42, 109; }
     .neon-card:hover {
       border-color: rgba(var(--card-color), 0.65);
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 30px rgba(var(--card-color), 0.2);
@@ -694,27 +702,7 @@
     }
     .btn:hover { background: var(--accent-gradient); color: white; border-color: transparent; }
     .btn-act-row { display: flex; gap: 12px; }
-    .image-action-btn {
-      min-width: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden;
-      color: inherit; background: transparent; cursor: pointer; line-height: 0;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-      transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
-    }
-    .image-action-btn img { display: block; width: 100%; height: auto; }
-    .image-action-btn:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 22px rgba(0, 240, 255, 0.13);
-    }
-    .image-action-btn:active { filter: brightness(1.12); }
-    .mtb-back-image-btn { width: min(220px, 100%); }
-    .btn-act-row { max-width: 520px; width: 100%; align-self: center; }
-    .btn-act-row .image-action-btn { flex: 1 1 0; }
-    .act-archive-image-btn { width: min(254px, 100%); align-self: center; }
-    @media (max-width: 480px) {
-      .btn-act-row { width: min(254px, 100%); flex-direction: column; }
-      .act-archive-image-btn { width: min(254px, 100%); }
-      .mtb-back-image-btn { width: min(200px, 68vw); }
-    }
+    @media (max-width: 480px) { .btn-act-row { flex-direction: column; } }
 
     .modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -1500,9 +1488,7 @@
     <!-- СЕКЦИЯ: МТБ -->
     <div id="section-mtb" class="app-section">
       <div class="back-menu-bar">
-        <button type="button" class="image-action-btn mtb-back-image-btn" aria-label="Назад в меню" onclick="switchAppSection('section-main-menu')">
-          <img src="./assets/ui/back-to-menu.jpg" alt="">
-        </button>
+        <button type="button" class="back-menu-btn" onclick="switchAppSection('section-main-menu')">← Назад в меню</button>
       </div>
 
       <div class="quick-stats" aria-label="Сводка МТБ" style="margin-bottom: 20px;">
@@ -1665,16 +1651,10 @@
 
       <div class="control-panels-wrapper">
         <div class="btn-act-row">
-          <button type="button" class="image-action-btn" aria-label="Напечатать акт" onclick="generateAndPrintAct()">
-            <img src="./assets/ui/print-act.jpg" alt="">
-          </button>
-          <button type="button" class="image-action-btn" aria-label="Скачать акт" onclick="downloadActWord()">
-            <img src="./assets/ui/download-act.jpg" alt="">
-          </button>
+          <button type="button" class="btn" onclick="generateAndPrintAct()">🖨️ Напечатать акт</button>
+          <button type="button" class="btn" onclick="downloadActWord()">📥 Скачать акт</button>
         </div>
-        <button type="button" class="image-action-btn act-archive-image-btn" aria-label="Архив актов" onclick="openHistoryModal()">
-          <img src="./assets/ui/archive-act.jpg" alt="">
-        </button>
+        <button type="button" class="btn" onclick="openHistoryModal()">📜 Архив актов</button>
       </div>
     </div>
   </div>
