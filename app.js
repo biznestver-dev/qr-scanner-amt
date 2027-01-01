@@ -826,6 +826,10 @@ function updateMobileNav() {
     if (activeTarget === 'section-main-champ') activeTarget = 'section-main-menu';
     if (openModal?.id === 'dbModal') activeTarget = 'dbModal';
     if (openModal?.id === 'contactsModal') activeTarget = 'contactsModal';
+    document.body.classList.toggle(
+        'on-main-menu',
+        activeTarget === 'section-main-menu' && !openModal
+    );
     document.querySelectorAll('.mobile-nav button').forEach(button => {
         button.classList.toggle('active', button.dataset.mobileTarget === activeTarget);
     });
